@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleVisualLab from './ArticleVisualLab.astro';
 import { dateFormatter, estimateReadingMinutes, type Post } from '../lib/posts';
 
 interface Props {
@@ -15,6 +16,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const hasToc = tocHeadings.length >= 2;
 const readMinutes = estimateReadingMinutes(post.body);
 const isCuavSponsorship = post.data.slug === 'cuav-university-sponsorship-v6x-v2-neo4-se-gps';
+const isMacEdgeWorkflow = post.data.slug === 'why-mac-was-not-replaced-by-ipad-nuc-frp-agent-workflow';
 const showUpdated =
   post.data.updatedDate &&
   Math.abs(post.data.updatedDate.valueOf() - post.data.pubDate.valueOf()) > 86_400_000;
@@ -22,7 +24,7 @@ const showUpdated =
 
 <BaseLayout title={post.data.title} description={post.data.description} image={post.data.cover}>
   <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship }]}>
+  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow }]}>
     <div class:list={['article-frame', { 'no-toc': !hasToc }]}>
       <header class="article-header">
         {isCuavSponsorship && (
@@ -32,6 +34,36 @@ const showUpdated =
             <div>
               <strong>高校赞助项目</strong>
               <small>项目实践记录 · 2026</small>
+            </div>
+          </div>
+        )}
+        {isMacEdgeWorkflow && (
+          <div class="mac-dossier-banner" aria-label="系统实测指标概览">
+            <div class="mac-dossier-top">
+              <span>SYSTEM ARCHITECTURE CASE STUDY · 实测工程复盘</span>
+              <small>MacBook Air M5 × Intel NUC10 × Aliyun × VLM Agent</small>
+            </div>
+            <div class="mac-dossier-kpis">
+              <div class="mac-dossier-kpi">
+                <strong>68 s</strong>
+                <span>M5 单核 600 页提取 + ANE OCR</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>1,958</strong>
+                <span>无损原生 PNG 资产直出</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>25×</strong>
+                <span>相对纯 Agent 方案 Token 压缩</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>2.4 GiB</strong>
+                <span>NUC10 实机剩余可用内存墙</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>0 / 64</strong>
+                <span>边界题人工级复核归零</span>
+              </div>
             </div>
           </div>
         )}
@@ -104,6 +136,7 @@ const showUpdated =
       <a id="lightbox-raw" href="" target="_blank" rel="noopener">Open original ↗</a>
     </div>
   </div>
+  {isMacEdgeWorkflow && <ArticleVisualLab />}
 </BaseLayout>
 
 <script>
