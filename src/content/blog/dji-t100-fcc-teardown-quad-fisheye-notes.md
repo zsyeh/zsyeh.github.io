@@ -1,17 +1,16 @@
 ---
 author: "eH"
 source: "GitHub"
-title: "大疆 T100 拆机看图笔记：扒完 FCC 内部照，顺手推一下四目鱼眼能不能自己写驱动"
+title: "大疆 T100 拆机看图笔记"
 slug: "dji-t100-fcc-teardown-quad-fisheye-notes"
 description: "半夜逛闲鱼看到大疆 T100 的四目鱼眼拆机件，拖着两根魔改 Type-C 线，起了自己写驱动点亮的念头。公网翻不到拆解，直接去翻了 FCC 备案（SS3-T100A2411）的内部照片，整理了一份 T100 硬件拆图记录和对四目接口协议的推断。"
 pubDate: "2026-11-28T03:38:00+08:00"
-updatedDate: "2026-11-28T03:38:00+08:00"
+updatedDate: "2026-12-09T11:27:40+08:00"
 cover: "https://blog.ehzsy.site/article-assets/dji-t100-teardown-2026/05-mainboard-v1-typec.jpg"
 categories: ["嵌入式", "无人机"]
 tags: ["DJI", "T100", "拆机", "FCC", "四目鱼眼", "Type-C", "MIPI", "Zynq", "硬件逆向"]
 pinned: false
 ---
-
 半夜三点刷闲鱼，看到有人在出大疆 T100 植保机拆下来的四目鱼眼视觉模块（配件号 `BC.AG.SS001093`）。这玩意壳子做得挺精致，四颗广角鱼眼围着一圈，屁股后面拖出两根粗黑线，插头是带锁紧耳朵的魔改 Type-C。
 
 第一反应就是：这东西如果收回来，能不能自己摸出线序写个驱动，接到 RK3588 或者 Jetson 上点亮玩玩？
