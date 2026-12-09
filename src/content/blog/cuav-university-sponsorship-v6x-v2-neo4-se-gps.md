@@ -1,17 +1,16 @@
 ---
 author: "eH"
 source: "GitHub"
-title: "不只是一场比赛：CUAV 高校赞助与我们的无人机实践"
+title: "CUAV 高校赞助"
 slug: "cuav-university-sponsorship-v6x-v2-neo4-se-gps"
 description: "山东理工大学电子爱好者协会的无人机备赛回顾：CUAV V6X V2、NEO 4 SE GPS 开箱与装机、室内验证、竞赛遗憾复盘和自购 X7+ 后的继续探索。附团队影像与产品使用报告。"
 pubDate: "2026-09-08T17:20:00+08:00"
-updatedDate: "2026-10-25T20:28:00+08:00"
+updatedDate: "2026-12-09T11:27:54+08:00"
 cover: "https://blog.ehzsy.site/article-assets/cuav-sponsorship-2026/05-team-cuav.jpg"
 categories: ["飞控", "恰饭"]
 tags: ["CUAV", "雷迅创新", "APM", "PX4", "V6X V2", "NEO 4 SE GPS", "X7+", "无人机", "视觉定位", "电子设计竞赛"]
 pinned: false
 ---
-
 电赛告一段落，实验室里那些反复调代码、焊板子、拆装机体的日子，却没有随比赛一起结束。我们曾对模拟测试充满期待，也经历了成绩出来后的失落。回头看，这段经历并不圆满，但值得认真留下一份记录。
 
 这篇文章是山东理工大学电子爱好者协会的阶段性实践回顾，也想郑重感谢广州雷迅创新科技股份有限公司 CUAV 对学生团队的支持。从赞助设备到后续自购升级，设备给了我们继续试错的条件；而竞赛中的遗憾，也提醒我们：把系统做好，不止是让飞机飞起来。
