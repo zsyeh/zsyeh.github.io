@@ -1,17 +1,16 @@
 ---
 author: "eH"
 source: "GitHub"
-title: "我本来以为 Mac 会被「iPad + 手机 + NUC + frp」取代，直到跑完一次 600 页 PDF × Agent 实战"
+title: "macbookair 不是大号屏幕加键盘  做题机的开发log"
 slug: "why-mac-was-not-replaced-by-ipad-nuc-frp-agent-workflow"
 description: "在 Agent 和远程开发越来越顺手的今天，直觉上很容易觉得轻终端加一台 7×24 的内网 Linux 小主机就能彻底淘汰桌面 Mac。但这轮把三本共 600 页考研数一答案册切题、视觉审查并原子导入 LearningOS 的工程实战，把所有藏在架构图下面的细节全暴露了出来。"
 pubDate: "2026-12-09T01:45:00+08:00"
-updatedDate: "2026-12-09T01:45:00+08:00"
+updatedDate: "2026-12-09T11:27:23+08:00"
 cover: "https://blog.ehzsy.site/article-assets/mac-m5-agent-workflow-2026/cover.svg"
 categories: ["系统架构", "工程实践"]
 tags: ["Apple Silicon", "M5", "Agent", "PDF解析", "NUC10", "frp", "LearningOS", "Vision OCR", "架构权衡"]
 pinned: false
 ---
-
 很长一段时间里，我其实认真怀疑过一个问题：**在 Coding Agent + SSH + frp 已经这么成熟的前提下，Mac 还有多少不可替代性？**
 
 按纸面架构画出来，替代方案看起来简直天衣无缝：平时随手拿 **iPad 或手机**，通过自己改的远程客户端（Multigravity）或者 SSH 终端给 Agent 发指令；算力和 7×24 在线交给家里那台通着电的 **Intel NUC10**，挂个 `frpc` 穿透到 **阿里云 ECS**，公网随时可连。轻终端负责交互和审批，Linux 小主机负责跑代码、跑容器、跑后台，云端大模型负责思考——听上去 Mac 夹在中间，似乎只剩下一个“大号显示器 + 键盘”的壳子。
