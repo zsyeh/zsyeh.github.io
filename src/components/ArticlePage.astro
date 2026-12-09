@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleVisualLab from './ArticleVisualLab.astro';
+import SwiftUIScrollVisualLab from './SwiftUIScrollVisualLab.astro';
 import { dateFormatter, estimateReadingMinutes, type Post } from '../lib/posts';
 
 interface Props {
@@ -17,6 +18,7 @@ const hasToc = tocHeadings.length >= 2;
 const readMinutes = estimateReadingMinutes(post.body);
 const isCuavSponsorship = post.data.slug === 'cuav-university-sponsorship-v6x-v2-neo4-se-gps';
 const isMacEdgeWorkflow = post.data.slug === 'why-mac-was-not-replaced-by-ipad-nuc-frp-agent-workflow';
+const isSwiftUIScrollDeepDive = post.data.slug === 'why-native-swiftui-markdown-chat-lags-on-apple-silicon-m5';
 const showUpdated =
   post.data.updatedDate &&
   Math.abs(post.data.updatedDate.valueOf() - post.data.pubDate.valueOf()) > 86_400_000;
@@ -24,7 +26,7 @@ const showUpdated =
 
 <BaseLayout title={post.data.title} description={post.data.description} image={post.data.cover}>
   <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow }]}>
+  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow || isSwiftUIScrollDeepDive }]}>
     <div class:list={['article-frame', { 'no-toc': !hasToc }]}>
       <header class="article-header">
         {isCuavSponsorship && (
@@ -63,6 +65,36 @@ const showUpdated =
               <div class="mac-dossier-kpi">
                 <strong>0 / 64</strong>
                 <span>边界题人工级复核归零</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {isSwiftUIScrollDeepDive && (
+          <div class="mac-dossier-banner" aria-label="富文本渲染重构指标概览">
+            <div class="mac-dossier-top">
+              <span>MACOS RENDERING DEEP DIVE · 原生客户端性能重构复盘</span>
+              <small>Apple Silicon M5 × SwiftUI LazyVStack → AppKit NSTableView + TextKit</small>
+            </div>
+            <div class="mac-dossier-kpis">
+              <div class="mac-dossier-kpi">
+                <strong>~20 Cells</strong>
+                <span>池化常驻视图数（原 5,000–10,000）</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>O(1)</strong>
+                <span>行高字典缓存 · 禁用 AutoLayout 测高</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>0</strong>
+                <span>纵轴滚轮被内层 ScrollView 劫持</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>1-Pass</strong>
+                <span>纯 AppKit 确定性表格列宽排版</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>120 Hz</strong>
+                <span>ProMotion 满帧 + 流式不丢划词</span>
               </div>
             </div>
           </div>
@@ -137,6 +169,7 @@ const showUpdated =
     </div>
   </div>
   {isMacEdgeWorkflow && <ArticleVisualLab />}
+  {isSwiftUIScrollDeepDive && <SwiftUIScrollVisualLab />}
 </BaseLayout>
 
 <script>
