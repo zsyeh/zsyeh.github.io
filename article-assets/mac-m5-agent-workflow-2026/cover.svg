@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f141e"/>
+      <stop offset="100%" stop-color="#172033"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="55%" stop-color="#8ab4f8"/>
+      <stop offset="100%" stop-color="#34a853"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(138,180,248,0.07)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <!-- Top accent bar -->
+  <rect x="64" y="54" width="132" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="64" y="94" fill="#8ab4f8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600" letter-spacing="2">
+    ARCHITECTURE CASE STUDY · 600 PAGES / 823 QUESTIONS / 1,958 PNGS
+  </text>
+
+  <text x="64" y="160" fill="#f1f3f4" font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="44" font-weight="700">
+    为什么 Mac 没被 iPad + NUC10 + frp 取代
+  </text>
+  <text x="64" y="208" fill="#9aa0a6" font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="24">
+    从一次 68 秒单核切题 + ANE OCR 实战看 Agent 时代的边缘算力细节壁垒
+  </text>
+
+  <!-- Tree & Pipeline graphic -->
+  <g transform="translate(64, 265)">
+    <!-- Connecting lines -->
+    <path d="M 220 140 C 280 140, 280 48, 340 48" fill="none" stroke="#8ab4f8" stroke-width="2.5"/>
+    <path d="M 220 140 C 280 140, 280 140, 340 140" fill="none" stroke="#34a853" stroke-width="2.5"/>
+    <path d="M 220 140 C 280 140, 280 232, 340 232" fill="none" stroke="#fbbc04" stroke-width="2.5"/>
+
+    <path d="M 650 48 C 710 48, 710 140, 770 140" fill="none" stroke="rgba(138,180,248,0.55)" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M 650 140 L 770 140" fill="none" stroke="rgba(52,168,83,0.75)" stroke-width="2.5"/>
+    <path d="M 650 232 C 710 232, 710 140, 770 140" fill="none" stroke="rgba(251,188,4,0.55)" stroke-width="2" stroke-dasharray="6 5"/>
+
+    <!-- Root node -->
+    <rect x="0" y="88" width="220" height="104" rx="16" fill="#1b263b" stroke="#4285f4" stroke-width="2.5"/>
+    <text x="20" y="122" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">LOCAL EDGE NODE</text>
+    <text x="20" y="152" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="22" font-weight="700">MacBook Air M5</text>
+    <text x="20" y="177" fill="#9aa0a6" font-family="ui-monospace, monospace" font-size="13">4S+6E · ANE · 16G UMA</text>
+
+    <!-- Branch 1 -->
+    <rect x="340" y="10" width="310" height="76" rx="14" fill="#182235" stroke="rgba(138,180,248,0.5)" stroke-width="1.8"/>
+    <text x="360" y="39" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">01 · NATIVE IPC + ANE</text>
+    <text x="360" y="67" fill="#e8eaed" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="600">68s 扫完 600 页 + 零拷贝 OCR</text>
+
+    <!-- Branch 2 -->
+    <rect x="340" y="102" width="310" height="76" rx="14" fill="#152620" stroke="rgba(52,168,83,0.55)" stroke-width="1.8"/>
+    <text x="360" y="131" fill="#81c995" font-family="ui-monospace, monospace" font-size="13" font-weight="700">02 · HYBRID AGENT BOUNDARY</text>
+    <text x="360" y="159" fill="#e8eaed" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="600">11 张拼图审查 · Token 压低 25×</text>
+
+    <!-- Branch 3 -->
+    <rect x="340" y="194" width="310" height="76" rx="14" fill="#262115" stroke="rgba(251,188,4,0.5)" stroke-width="1.8"/>
+    <text x="360" y="223" fill="#fdd663" font-family="ui-monospace, monospace" font-size="13" font-weight="700">03 · ZERO ENV TAX &amp; LOCALITY</text>
+    <text x="360" y="251" fill="#e8eaed" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="600">绕开 NUC10 2.4G 内存墙与 frp</text>
+
+    <!-- Target node -->
+    <rect x="770" y="88" width="302" height="104" rx="16" fill="#1c1f2b" stroke="#34a853" stroke-width="2.2"/>
+    <text x="792" y="122" fill="#81c995" font-family="ui-monospace, monospace" font-size="13" font-weight="700">PRODUCTION RESULT</text>
+    <text x="792" y="152" fill="#ffffff" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="22" font-weight="700">LearningOS · Aliyun</text>
+    <text x="792" y="177" fill="#9aa0a6" font-family="ui-monospace, monospace" font-size="13">doc 28/29/30 · valid: true</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="64" y="586" fill="#5f6368" font-family="ui-monospace, monospace" font-size="16">blog.ehzsy.site · eH Engineering Notes</text>
+</svg>
