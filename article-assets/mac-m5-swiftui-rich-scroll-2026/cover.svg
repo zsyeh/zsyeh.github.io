@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d121c"/>
+      <stop offset="100%" stop-color="#151f30"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea4335"/>
+      <stop offset="50%" stop-color="#fbbc04"/>
+      <stop offset="100%" stop-color="#34a853"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(138,180,248,0.065)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <!-- Top accent bar -->
+  <rect x="64" y="50" width="140" height="5" rx="2.5" fill="url(#accent)"/>
+  <text x="64" y="88" fill="#8ab4f8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" font-weight="600" letter-spacing="2">
+    MACOS RENDERING DEEP DIVE · SWIFTUI LAZYVSTACK VS APPKIT NSTABLEVIEW
+  </text>
+
+  <text x="64" y="150" fill="#f1f3f4" font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="40" font-weight="700">
+    为什么 M5 原生 SwiftUI 富文本聊天还是掉帧？
+  </text>
+  <text x="64" y="194" fill="#9aa0a6" font-family="-apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif" font-size="22">
+    用节点-叶子因果树拆解 5 大真凶，并用 AppKit 块级虚拟化 + TextKit 拉回 120fps
+  </text>
+
+  <!-- Left Panel: SwiftUI Node Explosion Tree -->
+  <g transform="translate(64, 232)">
+    <rect x="0" y="0" width="510" height="332" rx="16" fill="#171d29" stroke="rgba(234,67,53,0.45)" stroke-width="1.5"/>
+    <text x="22" y="34" fill="#f28b82" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="1">
+      BEFORE · SWIFTUI LAZYVSTACK (NO RECYCLING)
+    </text>
+
+    <!-- Root node -->
+    <rect x="22" y="128" width="126" height="56" rx="10" fill="#2b191d" stroke="#ea4335" stroke-width="1.8"/>
+    <text x="85" y="152" text-anchor="middle" fill="#fce8e6" font-family="ui-monospace, monospace" font-size="12" font-weight="700">LazyVStack</text>
+    <text x="85" y="170" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="10">48 msgs · 只增不删</text>
+
+    <!-- Branch links -->
+    <path d="M 148 156 C 185 156, 185 78, 222 78" fill="none" stroke="rgba(242,139,130,0.65)" stroke-width="1.8"/>
+    <path d="M 148 156 L 222 156" fill="none" stroke="rgba(251,188,4,0.65)" stroke-width="1.8"/>
+    <path d="M 148 156 C 185 156, 185 234, 222 234" fill="none" stroke="rgba(242,139,130,0.65)" stroke-width="1.8"/>
+
+    <!-- Mid nodes -->
+    <rect x="222" y="54" width="122" height="48" rx="8" fill="#231c24" stroke="#f28b82" stroke-width="1.2"/>
+    <text x="283" y="74" text-anchor="middle" fill="#f1f3f4" font-family="ui-monospace, monospace" font-size="11" font-weight="600">.textSelection</text>
+    <text x="283" y="90" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">全树追踪区风暴</text>
+
+    <rect x="222" y="132" width="122" height="48" rx="8" fill="#252019" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="283" y="152" text-anchor="middle" fill="#f1f3f4" font-family="ui-monospace, monospace" font-size="11" font-weight="600">Nested Scroll</text>
+    <text x="283" y="168" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">30+ NSScrollView</text>
+
+    <rect x="222" y="210" width="122" height="48" rx="8" fill="#231c24" stroke="#f28b82" stroke-width="1.2"/>
+    <text x="283" y="230" text-anchor="middle" fill="#f1f3f4" font-family="ui-monospace, monospace" font-size="11" font-weight="600">AutoTable</text>
+    <text x="283" y="246" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">二次测量 + 巨型遮罩</text>
+
+    <!-- Leaf cluster -->
+    <g stroke="rgba(242,139,130,0.45)" stroke-width="1.2" fill="none">
+      <path d="M 344 78 L 386 60"/><path d="M 344 78 L 386 92"/>
+      <path d="M 344 156 L 386 138"/><path d="M 344 156 L 386 172"/>
+      <path d="M 344 234 L 386 216"/><path d="M 344 234 L 386 250"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="10" fill="#fce8e6">
+      <rect x="386" y="48" width="104" height="24" rx="12" fill="#3a1e22" stroke="#ea4335"/>
+      <text x="438" y="64" text-anchor="middle">CursorRect ×N</text>
+      <rect x="386" y="80" width="104" height="24" rx="12" fill="#3a1e22" stroke="#ea4335"/>
+      <text x="438" y="96" text-anchor="middle">HitTest 遍历</text>
+      <rect x="386" y="126" width="104" height="24" rx="12" fill="#3b2f17" stroke="#fbbc04"/>
+      <text x="438" y="142" text-anchor="middle">滚轮事件劫持</text>
+      <rect x="386" y="160" width="104" height="24" rx="12" fill="#3b2f17" stroke="#fbbc04"/>
+      <text x="438" y="176" text-anchor="middle">CALayer 膨胀</text>
+      <rect x="386" y="204" width="104" height="24" rx="12" fill="#3a1e22" stroke="#ea4335"/>
+      <text x="438" y="220" text-anchor="middle">onGeoChange</text>
+      <rect x="386" y="238" width="104" height="24" rx="12" fill="#3a1e22" stroke="#ea4335"/>
+      <text x="438" y="254" text-anchor="middle">8,000pt Mask</text>
+    </g>
+
+    <rect x="22" y="282" width="466" height="32" rx="8" fill="rgba(234,67,53,0.12)"/>
+    <text x="255" y="303" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+      5,000–10,000 Live Nodes · 40–80ms Frame Spikes
+    </text>
+  </g>
+
+  <!-- Arrow between panels -->
+  <g transform="translate(585, 388)">
+    <path d="M 0 0 L 28 0" stroke="#8ab4f8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M 20 -8 L 30 0 L 20 8" fill="none" stroke="#8ab4f8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Right Panel: AppKit NSTableView Block Virtualizer -->
+  <g transform="translate(626, 232)">
+    <rect x="0" y="0" width="510" height="332" rx="16" fill="#132126" stroke="rgba(52,168,83,0.5)" stroke-width="1.5"/>
+    <text x="22" y="34" fill="#81c995" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="1">
+      AFTER · APPKIT NSTABLEVIEW BLOCK VIRTUALIZER
+    </text>
+
+    <!-- Root node -->
+    <rect x="22" y="128" width="128" height="56" rx="10" fill="#133126" stroke="#34a853" stroke-width="1.8"/>
+    <text x="86" y="152" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="12" font-weight="700">NSTableView</text>
+    <text x="86" y="170" text-anchor="middle" fill="#81c995" font-family="ui-monospace, monospace" font-size="10">块级展开 + 严格复用</text>
+
+    <!-- Branch links -->
+    <path d="M 150 156 C 186 156, 186 78, 222 78" fill="none" stroke="rgba(129,201,149,0.75)" stroke-width="1.8"/>
+    <path d="M 150 156 L 222 156" fill="none" stroke="rgba(138,180,248,0.75)" stroke-width="1.8"/>
+    <path d="M 150 156 C 186 156, 186 234, 222 234" fill="none" stroke="rgba(129,201,149,0.75)" stroke-width="1.8"/>
+
+    <!-- Mid nodes -->
+    <rect x="222" y="54" width="126" height="48" rx="8" fill="#162b26" stroke="#34a853" stroke-width="1.2"/>
+    <text x="285" y="74" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="11" font-weight="600">TextKit Pool</text>
+    <text x="285" y="90" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">原生 NSTextView</text>
+
+    <rect x="222" y="132" width="126" height="48" rx="8" fill="#17253a" stroke="#8ab4f8" stroke-width="1.2"/>
+    <text x="285" y="152" text-anchor="middle" fill="#e8f0fe" font-family="ui-monospace, monospace" font-size="11" font-weight="600">Passthrough</text>
+    <text x="285" y="168" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">纵轴滚轮直通外层</text>
+
+    <rect x="222" y="210" width="126" height="48" rx="8" fill="#162b26" stroke="#34a853" stroke-width="1.2"/>
+    <text x="285" y="230" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="11" font-weight="600">O(1) Cache</text>
+    <text x="285" y="246" text-anchor="middle" fill="#9aa0a6" font-family="-apple-system, sans-serif" font-size="10">高度缓存 + 尾增量</text>
+
+    <!-- Leaf pills -->
+    <g stroke="rgba(129,201,149,0.5)" stroke-width="1.2" fill="none">
+      <path d="M 348 78 L 388 60"/><path d="M 348 78 L 388 92"/>
+      <path d="M 348 156 L 388 138"/><path d="M 348 156 L 388 172"/>
+      <path d="M 348 234 L 388 216"/><path d="M 348 234 L 388 250"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="10" fill="#e6f4ea">
+      <rect x="388" y="48" width="102" height="24" rx="12" fill="#143728" stroke="#34a853"/>
+      <text x="439" y="64" text-anchor="middle">KaTeX Attach</text>
+      <rect x="388" y="80" width="102" height="24" rx="12" fill="#143728" stroke="#34a853"/>
+      <text x="439" y="96" text-anchor="middle">首击自由划词</text>
+      <rect x="388" y="126" width="102" height="24" rx="12" fill="#182d4d" stroke="#8ab4f8"/>
+      <text x="439" y="142" text-anchor="middle">Code NSAttr</text>
+      <rect x="388" y="160" width="102" height="24" rx="12" fill="#182d4d" stroke="#8ab4f8"/>
+      <text x="439" y="176" text-anchor="middle">Table 1-Pass</text>
+      <rect x="388" y="204" width="102" height="24" rx="12" fill="#143728" stroke="#34a853"/>
+      <text x="439" y="220" text-anchor="middle">~20 Live Cell</text>
+      <rect x="388" y="238" width="102" height="24" rx="12" fill="#143728" stroke="#34a853"/>
+      <text x="439" y="254" text-anchor="middle">Tail Diff</text>
+    </g>
+
+    <rect x="22" y="282" width="466" height="32" rx="8" fill="rgba(52,168,83,0.15)"/>
+    <text x="255" y="303" text-anchor="middle" fill="#81c995" font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+      Constant ~20 Pooled Cells · Locked 120Hz ProMotion
+    </text>
+  </g>
+</svg>
