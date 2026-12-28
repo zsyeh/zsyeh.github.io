@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleVisualLab from './ArticleVisualLab.astro';
 import SwiftUIScrollVisualLab from './SwiftUIScrollVisualLab.astro';
+import NitroHardwareVisualLab from './NitroHardwareVisualLab.astro';
 import { dateFormatter, estimateReadingMinutes, type Post } from '../lib/posts';
 
 interface Props {
@@ -19,6 +20,7 @@ const readMinutes = estimateReadingMinutes(post.body);
 const isCuavSponsorship = post.data.slug === 'cuav-university-sponsorship-v6x-v2-neo4-se-gps';
 const isMacEdgeWorkflow = post.data.slug === 'why-mac-was-not-replaced-by-ipad-nuc-frp-agent-workflow';
 const isSwiftUIScrollDeepDive = post.data.slug === 'why-native-swiftui-markdown-chat-lags-on-apple-silicon-m5';
+const isNitroRepairLog2 = post.data.slug === 'acer-nitro-an515-58-repair-log-2';
 const showUpdated =
   post.data.updatedDate &&
   Math.abs(post.data.updatedDate.valueOf() - post.data.pubDate.valueOf()) > 86_400_000;
@@ -26,7 +28,7 @@ const showUpdated =
 
 <BaseLayout title={post.data.title} description={post.data.description} image={post.data.cover}>
   <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow || isSwiftUIScrollDeepDive }]}>
+  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow || isSwiftUIScrollDeepDive || isNitroRepairLog2 }]}>
     <div class:list={['article-frame', { 'no-toc': !hasToc }]}>
       <header class="article-header">
         {isCuavSponsorship && (
@@ -95,6 +97,36 @@ const showUpdated =
               <div class="mac-dossier-kpi">
                 <strong>120 Hz</strong>
                 <span>ProMotion 满帧 + 流式不丢划词</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {isNitroRepairLog2 && (
+          <div class="mac-dossier-banner" aria-label="板级维修与电路实测参数概览">
+            <div class="mac-dossier-top">
+              <span>BOARD-LEVEL REPAIR LOG 2 · 主板与副板故障复盘</span>
+              <small>Acer Nitro 5 AN515-58 · Compal IH50A LA-L978P Rev 1A × 455PT9B0L01</small>
+            </div>
+            <div class="mac-dossier-kpis">
+              <div class="mac-dossier-kpi">
+                <strong>LA-L978P</strong>
+                <span>主板版号 · BQ24800 + PQB23</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>0.543 / 0.573V</strong>
+                <span>主板双 USB 口 VBUS 对地压降</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>U10 · 0Ω</strong>
+                <span>副板 SY6288C20AAC 碳化对地短路</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>11–14 W</strong>
+                <span>短路折返 2.8A 下 SOT23-5 瞬耗</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>ADAPDET</strong>
+                <span>PJP101 掉盘后跨板飞线至 PQB22 旁</span>
               </div>
             </div>
           </div>
@@ -170,6 +202,7 @@ const showUpdated =
   </div>
   {isMacEdgeWorkflow && <ArticleVisualLab />}
   {isSwiftUIScrollDeepDive && <SwiftUIScrollVisualLab />}
+  {isNitroRepairLog2 && <NitroHardwareVisualLab />}
 </BaseLayout>
 
 <script>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#141c28"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ea4335"/>
+      <stop offset="50%" stop-color="#fbbc04"/>
+      <stop offset="100%" stop-color="#4285f4"/>
+    </linearGradient>
+    <pattern id="pcbgrid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(138,180,248,0.06)" stroke-width="1"/>
+      <circle cx="36" cy="36" r="1.2" fill="rgba(138,180,248,0.12)"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#pcbgrid)"/>
+
+  <rect x="64" y="48" width="136" height="4.5" rx="2.25" fill="url(#bar)"/>
+  <text x="64" y="84" fill="#8ab4f8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5" font-weight="600" letter-spacing="1.8">
+    BOARD-LEVEL POSTMORTEM · COMPAL IH50A LA-L978P REV 1A × 455PT9B0L01
+  </text>
+
+  <text x="64" y="144" fill="#f1f3f4" font-family="'Noto Sans CJK SC', 'PingFang SC', sans-serif" font-size="38" font-weight="700">
+    Acer Nitro 5（AN515-58）主板与副板维修复盘 Log 2
+  </text>
+  <text x="64" y="186" fill="#9aa0a6" font-family="'Noto Sans CJK SC', 'PingFang SC', sans-serif" font-size="20">
+    从 DC 母座 ADAPDET 掉盘跨板飞线，到 CH340 裸线烧毁副板 U10（SY6288C20AAC）的全链路原理排查
+  </text>
+
+  <!-- Left Panel: DC ADAPDET Path -->
+  <g transform="translate(64, 224)">
+    <rect x="0" y="0" width="522" height="344" rx="14" fill="#151b26" stroke="rgba(251,188,4,0.42)" stroke-width="1.4"/>
+    <text x="22" y="32" fill="#fdd663" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" letter-spacing="1">
+      FAULT CHAIN A · DC INPUT &amp; ADAPDET (LA-L978P P.82 / P.85)
+    </text>
+
+    <!-- PJP101 -->
+    <rect x="22" y="64" width="132" height="68" rx="9" fill="#252116" stroke="#fbbc04" stroke-width="1.5"/>
+    <text x="88" y="88" text-anchor="middle" fill="#fef7e0" font-family="ui-monospace, monospace" font-size="12" font-weight="700">PJP101 DC座</text>
+    <text x="88" y="106" text-anchor="middle" fill="#fdd663" font-family="ui-monospace, monospace" font-size="10.5">ADAPDET 机械微动</text>
+    <text x="88" y="122" text-anchor="middle" fill="#f28b82" font-family="'Noto Sans CJK SC', sans-serif" font-size="10">通孔掉盘 · 沉铜撕裂</text>
+
+    <!-- Dashed jumper across board -->
+    <path d="M 154 98 C 194 98, 198 98, 232 98" fill="none" stroke="#fbbc04" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="193" y="85" text-anchor="middle" fill="#fdd663" font-family="ui-monospace, monospace" font-size="9.5">跨板飞线</text>
+
+    <!-- PQB23 -->
+    <rect x="232" y="64" width="120" height="68" rx="9" fill="#1b2434" stroke="#8ab4f8" stroke-width="1.4"/>
+    <text x="292" y="88" text-anchor="middle" fill="#e8f0fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">PQB23</text>
+    <text x="292" y="106" text-anchor="middle" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="10">2N7002KW</text>
+    <text x="292" y="122" text-anchor="middle" fill="#9aa0a6" font-family="'Noto Sans CJK SC', sans-serif" font-size="10">拉低/放行 ACDET</text>
+
+    <path d="M 352 98 L 382 98" fill="none" stroke="#8ab4f8" stroke-width="1.8"/>
+    <path d="M 375 93 L 383 98 L 375 103" fill="none" stroke="#8ab4f8" stroke-width="1.8"/>
+
+    <!-- PUB1 BQ24800 -->
+    <rect x="384" y="64" width="116" height="68" rx="9" fill="#142920" stroke="#34a853" stroke-width="1.5"/>
+    <text x="442" y="88" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="12" font-weight="700">PUB1</text>
+    <text x="442" y="106" text-anchor="middle" fill="#81c995" font-family="ui-monospace, monospace" font-size="10.5">BQ24800</text>
+    <text x="442" y="122" text-anchor="middle" fill="#9aa0a6" font-family="ui-monospace, monospace" font-size="10">ACDET 2.4–2.6V</text>
+
+    <!-- Power rail row -->
+    <rect x="22" y="166" width="478" height="106" rx="10" fill="#10151f" stroke="rgba(138,180,248,0.22)" stroke-width="1"/>
+    <text x="38" y="190" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="11" font-weight="700">热断路机理 · 为什么 20 分钟后突然停充？</text>
+    <text x="38" y="214" fill="#d2d7df" font-family="'Noto Sans CJK SC', sans-serif" font-size="12.5">• FR-4 Z 轴热膨胀 (50–70 ppm/°C) ≫ 铜 (17 ppm/°C)</text>
+    <text x="38" y="236" fill="#d2d7df" font-family="'Noto Sans CJK SC', sans-serif" font-size="12.5">• 10 元烙铁干烤脱胶 → 孔壁沉铜裂纹受热撑开 → ADAPDET 悬空</text>
+    <text x="38" y="258" fill="#d2d7df" font-family="'Noto Sans CJK SC', sans-serif" font-size="12.5">• 维修员由 PJP101 小检测脚跨板飞线至 PQB22/PQB25 过孔修复</text>
+
+    <rect x="22" y="292" width="478" height="32" rx="8" fill="rgba(251,188,4,0.12)"/>
+    <text x="261" y="313" text-anchor="middle" fill="#fdd663" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">
+      PQB11–14 + R005 就近喂 CPU/GPU · 充电控制紧贴电池座 AP21D8M
+    </text>
+  </g>
+
+  <!-- Right Panel: USB U10 Burnout & EC_USB_EN -->
+  <g transform="translate(614, 224)">
+    <rect x="0" y="0" width="522" height="344" rx="14" fill="#151b26" stroke="rgba(234,67,53,0.45)" stroke-width="1.4"/>
+    <text x="22" y="32" fill="#f28b82" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" letter-spacing="1">
+      FAULT CHAIN B · USB 5V RAIL &amp; U10 BURNOUT (455PT9B0L01)
+    </text>
+
+    <!-- +5VALW source -->
+    <rect x="22" y="64" width="112" height="68" rx="9" fill="#1b2434" stroke="#8ab4f8" stroke-width="1.4"/>
+    <text x="78" y="90" text-anchor="middle" fill="#e8f0fe" font-family="ui-monospace, monospace" font-size="12" font-weight="700">+5VALW</text>
+    <text x="78" y="108" text-anchor="middle" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="10">5–10A+ 上游轨</text>
+    <text x="78" y="122" text-anchor="middle" fill="#9aa0a6" font-family="ui-monospace, monospace" font-size="9.5">主板/副板分供</text>
+
+    <!-- Branches -->
+    <path d="M 134 98 C 160 98, 160 72, 184 72" fill="none" stroke="#81c995" stroke-width="1.6"/>
+    <path d="M 134 98 L 184 116" fill="none" stroke="#fbbc04" stroke-width="1.6"/>
+    <path d="M 134 98 C 160 98, 160 164, 184 164" fill="none" stroke="#ea4335" stroke-width="1.8"/>
+
+    <!-- US1 -->
+    <rect x="184" y="54" width="146" height="34" rx="7" fill="#142920" stroke="#34a853" stroke-width="1.2"/>
+    <text x="257" y="75" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="10.5">US1 独立充电 → JUSB1 (0.573V)</text>
+
+    <!-- UT4 -->
+    <rect x="184" y="98" width="146" height="36" rx="7" fill="#252116" stroke="#fbbc04" stroke-width="1.2"/>
+    <text x="257" y="120" text-anchor="middle" fill="#fef7e0" font-family="ui-monospace, monospace" font-size="10.5">UT4 SY6288C → JUSB2 (0.543V)</text>
+
+    <!-- U10 Burned -->
+    <rect x="184" y="144" width="146" height="40" rx="7" fill="#32181b" stroke="#ea4335" stroke-width="1.6"/>
+    <text x="257" y="162" text-anchor="middle" fill="#fce8e6" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">U10 SY6288C (烧糊)</text>
+    <text x="257" y="177" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="9.5">副板 VBUS 对地 0Ω 短路</text>
+
+    <!-- EC_USB_EN shared bus -->
+    <rect x="364" y="96" width="136" height="88" rx="9" fill="#261922" stroke="#f28b82" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="432" y="120" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="11" font-weight="700">EC_USB_EN</text>
+    <text x="432" y="140" text-anchor="middle" fill="#e8eaed" font-family="'Noto Sans CJK SC', sans-serif" font-size="11">UT4 与 U10 共用</text>
+    <text x="432" y="158" text-anchor="middle" fill="#9aa0a6" font-family="'Noto Sans CJK SC', sans-serif" font-size="10.5">U10 击穿拖低使能</text>
+    <text x="432" y="174" text-anchor="middle" fill="#81c995" font-family="'Noto Sans CJK SC', sans-serif" font-size="10.5">拆副板即恢复 JUSB2</text>
+
+    <path d="M 330 116 L 364 116" fill="none" stroke="#fbbc04" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <path d="M 330 164 L 364 164" fill="none" stroke="#ea4335" stroke-width="1.6" stroke-dasharray="3 2"/>
+
+    <!-- Specs strip -->
+    <rect x="22" y="200" width="478" height="72" rx="10" fill="#10151f" stroke="rgba(234,67,53,0.28)" stroke-width="1"/>
+    <text x="38" y="223" fill="#f28b82" font-family="ui-monospace, monospace" font-size="11" font-weight="700">为什么带保护的 SY6288C20AAC 仍被 CH340 飞线烧糊？</text>
+    <text x="38" y="244" fill="#d2d7df" font-family="'Noto Sans CJK SC', sans-serif" font-size="12">• 断电 10Ω ≠ 线性 0.5A：PN 结非线性导通 + NTC 热失控 + CMOS 闩锁</text>
+    <text x="38" y="262" fill="#d2d7df" font-family="'Noto Sans CJK SC', sans-serif" font-size="12">• 短路折返仍达 2.8A → 瞬时耗散 11–14W (SOT23-5 仅 0.4W) + 6V 耐压被反峰击穿</text>
+
+    <rect x="22" y="292" width="478" height="32" rx="8" fill="rgba(234,67,53,0.14)"/>
+    <text x="261" y="313" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">
+      Diode Drop 0.543V / 0.573V · Daughterboard 0Ω · Detach = Instant Recovery
+    </text>
+  </g>
+</svg>
