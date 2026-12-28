@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleVisualLab from './ArticleVisualLab.astro';
 import SwiftUIScrollVisualLab from './SwiftUIScrollVisualLab.astro';
 import NitroHardwareVisualLab from './NitroHardwareVisualLab.astro';
+import MotherboardAnatomyLab from './MotherboardAnatomyLab.astro';
 import { dateFormatter, estimateReadingMinutes, type Post } from '../lib/posts';
 
 interface Props {
@@ -21,6 +22,7 @@ const isCuavSponsorship = post.data.slug === 'cuav-university-sponsorship-v6x-v2
 const isMacEdgeWorkflow = post.data.slug === 'why-mac-was-not-replaced-by-ipad-nuc-frp-agent-workflow';
 const isSwiftUIScrollDeepDive = post.data.slug === 'why-native-swiftui-markdown-chat-lags-on-apple-silicon-m5';
 const isNitroRepairLog2 = post.data.slug === 'acer-nitro-an515-58-repair-log-2';
+const isMotherboardAnatomy = post.data.slug === 'compal-la-l978p-motherboard-architecture-teardown';
 const showUpdated =
   post.data.updatedDate &&
   Math.abs(post.data.updatedDate.valueOf() - post.data.pubDate.valueOf()) > 86_400_000;
@@ -28,7 +30,7 @@ const showUpdated =
 
 <BaseLayout title={post.data.title} description={post.data.description} image={post.data.cover}>
   <div id="reading-progress" class="reading-progress" aria-hidden="true"></div>
-  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow || isSwiftUIScrollDeepDive || isNitroRepairLog2 }]}>
+  <article class:list={['article-shell', { 'cuav-sponsorship': isCuavSponsorship, 'mac-edge-article': isMacEdgeWorkflow || isSwiftUIScrollDeepDive || isNitroRepairLog2 || isMotherboardAnatomy }]}>
     <div class:list={['article-frame', { 'no-toc': !hasToc }]}>
       <header class="article-header">
         {isCuavSponsorship && (
@@ -131,6 +133,36 @@ const showUpdated =
             </div>
           </div>
         )}
+        {isMotherboardAnatomy && (
+          <div class="mac-dossier-banner" aria-label="主板硬件架构与实拍器件总览">
+            <div class="mac-dossier-top">
+              <span>LAPTOP MOTHERBOARD ANATOMY · 游戏本主板工程解剖</span>
+              <small>Compal IH50A LA-L978P Rev 1A · Chuan Yi 94V-0 · 2023-02-18 (2319-1)</small>
+            </div>
+            <div class="mac-dossier-kpis">
+              <div class="mac-dossier-kpi">
+                <strong>8–10L HDI</strong>
+                <span>对称叠层 · 盲埋孔 + 三重完整地层</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>10 Gbps</strong>
+                <span>UT11/UT12 (1002) · 90Ω + 0.3pF ESD</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>40 Gbps</strong>
+                <span>Intel JHL8040R 雷电4 Retimer + RTS5452H</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>8.1 Gbps</strong>
+                <span>Parade PS8461E 独显直连 DP MUX</span>
+              </div>
+              <div class="mac-dossier-kpi">
+                <strong>IMVP9.1</strong>
+                <span>RT3624BE + uS5651A + 3级 PDN 退耦</span>
+              </div>
+            </div>
+          </div>
+        )}
         <div class="eyebrow">
           <time datetime={post.data.pubDate.toISOString()}>{dateFormatter.format(post.data.pubDate)}</time>
           <span>BY {post.data.author}</span>
@@ -203,6 +235,7 @@ const showUpdated =
   {isMacEdgeWorkflow && <ArticleVisualLab />}
   {isSwiftUIScrollDeepDive && <SwiftUIScrollVisualLab />}
   {isNitroRepairLog2 && <NitroHardwareVisualLab />}
+  {isMotherboardAnatomy && <MotherboardAnatomyLab />}
 </BaseLayout>
 
 <script>
