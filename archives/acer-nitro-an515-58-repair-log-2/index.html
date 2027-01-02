@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.1.3"><meta name="description" content="接续上一篇 DC 母座更换记录。这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）在自行换座后不久故障复发，送修时多出了一根横跨整块主板的极长漆包线；几个月后一次 CH340 裸铜线飞线实验又直接烧糊了 455PT9B0L01 副板上的 U10（SY6288C20AAC），并连带拖死主板一个 USB 口。本文把前后两轮经历放回原理图、器件规格书、万用表实测与高清板图里，逐级拆清供电拓扑、物理击穿机理与排障逻辑。"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://blog.ehzsy.site/archives/acer-nitro-an515-58-repair-log-2/"><link rel="alternate" type="application/rss+xml" title="eH Blog" href="/rss.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"></noscript><meta property="og:title" content="Acer Nitro 5（AN515-58）板级维修复盘 Log 2：从 DC 母座 ADAPDET 跨板飞线到 CH340 烧毁副板 U10 · eH Blog"><meta property="og:description" content="接续上一篇 DC 母座更换记录。这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）在自行换座后不久故障复发，送修时多出了一根横跨整块主板的极长漆包线；几个月后一次 CH340 裸铜线飞线实验又直接烧糊了 455PT9B0L01 副板上的 U10（SY6288C20AAC），并连带拖死主板一个 USB 口。本文把前后两轮经历放回原理图、器件规格书、万用表实测与高清板图里，逐级拆清供电拓扑、物理击穿机理与排障逻辑。"><meta property="og:type" content="article"><meta property="og:url" content="https://blog.ehzsy.site/archives/acer-nitro-an515-58-repair-log-2/"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://blog.ehzsy.site/article-assets/acer-nitro-an515-58-repair-log-2/cover.svg"><title>Acer Nitro 5（AN515-58）板级维修复盘 Log 2：从 DC 母座 ADAPDET 跨板飞线到 CH340 烧毁副板 U10 · eH Blog</title><script>
+      (() => {
+        try {
+          const param = new URLSearchParams(window.location.search).get('theme');
+          const saved = localStorage.getItem('eh-blog-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme =
+            param === 'dark' || param === 'light'
+              ? param
+              : saved === 'dark' || saved === 'light'
+                ? saved
+                : prefersDark
+                  ? 'dark'
+                  : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.HtbXgFzX.css"><link rel="stylesheet" href="/_astro/ArticlePage.eW3czSdV.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="eH Blog home"><span class="brand-e">e</span><span class="brand-h">H</span> <b>Blog</b></a><nav class="primary-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/archives/" aria-current="page">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a></nav><div class="header-actions"><button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Switch light / dark theme"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button><a class="home-link" href="https://ehzsy.site" aria-label="Visit the eH home page">eH Home ↗</a><button id="menu-toggle" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></div><nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><div class="mobile-nav-inner"><a href="/">Home</a><a href="/archives/" aria-current="page">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a><a class="mobile-nav-external" href="https://ehzsy.site">eH Home ↗</a></div></nav></header><main id="main-content"><div id="reading-progress" class="reading-progress" aria-hidden="true" data-astro-cid-7natcuz3></div><article class="article-shell mac-edge-article" data-astro-cid-7natcuz3><div class="article-frame" data-astro-cid-7natcuz3><header class="article-header" data-astro-cid-7natcuz3><div class="mac-dossier-banner" aria-label="板级维修与电路实测参数概览" data-astro-cid-7natcuz3><div class="mac-dossier-top" data-astro-cid-7natcuz3><span data-astro-cid-7natcuz3>BOARD-LEVEL REPAIR LOG 2 · 主板与副板故障复盘</span><small data-astro-cid-7natcuz3>Acer Nitro 5 AN515-58 · Compal IH50A LA-L978P Rev 1A × 455PT9B0L01</small></div><div class="mac-dossier-kpis" data-astro-cid-7natcuz3><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>LA-L978P</strong><span data-astro-cid-7natcuz3>主板版号 · BQ24800 + PQB23</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>0.543 / 0.573V</strong><span data-astro-cid-7natcuz3>主板双 USB 口 VBUS 对地压降</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>U10 · 0Ω</strong><span data-astro-cid-7natcuz3>副板 SY6288C20AAC 碳化对地短路</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>11–14 W</strong><span data-astro-cid-7natcuz3>短路折返 2.8A 下 SOT23-5 瞬耗</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>ADAPDET</strong><span data-astro-cid-7natcuz3>PJP101 掉盘后跨板飞线至 PQB22 旁</span></div></div></div><div class="eyebrow" data-astro-cid-7natcuz3><time datetime="2026-12-28T16:45:00.000Z" data-astro-cid-7natcuz3>29 Dec 2026</time><span data-astro-cid-7natcuz3>BY eH</span><span data-astro-cid-7natcuz3>WRITTEN ON GITHUB</span><span class="read-time" data-astro-cid-7natcuz3>36 MIN READ</span></div><h1 data-astro-cid-7natcuz3>Acer Nitro 5（AN515-58）板级维修复盘 Log 2：从 DC 母座 ADAPDET 跨板飞线到 CH340 烧毁副板 U10</h1><p data-astro-cid-7natcuz3>接续上一篇 DC 母座更换记录。这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）在自行换座后不久故障复发，送修时多出了一根横跨整块主板的极长漆包线；几个月后一次 CH340 裸铜线飞线实验又直接烧糊了 455PT9B0L01 副板上的 U10（SY6288C20AAC），并连带拖死主板一个 USB 口。本文把前后两轮经历放回原理图、器件规格书、万用表实测与高清板图里，逐级拆清供电拓扑、物理击穿机理与排障逻辑。</p><div class="chips" data-astro-cid-7natcuz3><a href="/categories/%E7%A1%AC%E4%BB%B6%E7%BB%B4%E4%BF%AE/" data-astro-cid-7natcuz3>硬件维修</a><a href="/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/" data-astro-cid-7natcuz3>工程实践</a><a class="tag" href="/tags/Acer%20Nitro%205/" data-astro-cid-7natcuz3>#Acer Nitro 5</a><a class="tag" href="/tags/AN515-58/" data-astro-cid-7natcuz3>#AN515-58</a><a class="tag" href="/tags/LA-L978P/" data-astro-cid-7natcuz3>#LA-L978P</a><a class="tag" href="/tags/455PT9B0L01/" data-astro-cid-7natcuz3>#455PT9B0L01</a><a class="tag" href="/tags/ADAPDET/" data-astro-cid-7natcuz3>#ADAPDET</a><a class="tag" href="/tags/BQ24800/" data-astro-cid-7natcuz3>#BQ24800</a><a class="tag" href="/tags/SY6288C20AAC/" data-astro-cid-7natcuz3>#SY6288C20AAC</a><a class="tag" href="/tags/CH340/" data-astro-cid-7natcuz3>#CH340</a><a class="tag" href="/tags/%E4%B8%BB%E6%9D%BF%E7%BB%B4%E4%BF%AE/" data-astro-cid-7natcuz3>#主板维修</a><a class="tag" href="/tags/%E5%8E%9F%E7%90%86%E5%9B%BE/" data-astro-cid-7natcuz3>#原理图</a><a class="tag" href="/tags/VMD/" data-astro-cid-7natcuz3>#VMD</a></div></header><details class="mobile-toc" data-astro-cid-7natcuz3><summary data-astro-cid-7natcuz3>On this page (23)</summary><div class="mobile-toc-links" data-astro-cid-7natcuz3><a class="depth-2" href="#一两轮故障全景与器件清单" data-astro-cid-7natcuz3>一、两轮故障全景与器件清单</a><a class="depth-2" href="#二整机空间布局与双轨供电拓扑为什么一根线要跨十几厘米" data-astro-cid-7natcuz3>二、整机空间布局与双轨供电拓扑：为什么一根线要跨十几厘米</a><a class="depth-2" href="#三dc-充电断续复盘pjp101-机械检测开关与初次拆焊的物理伤口" data-astro-cid-7natcuz3>三、DC 充电断续复盘：PJP101 机械检测开关与初次拆焊的物理伤口</a><a class="depth-3" href="#31-这颗-dc-母座内部到底有什么检测装置" data-astro-cid-7natcuz3>3.1 这颗 DC 母座内部到底有什么检测装置？</a><a class="depth-3" href="#32-第一次自己拆焊到底把-pcb-哪里弄坏了" data-astro-cid-7natcuz3>3.2 第一次自己拆焊，到底把 PCB 哪里弄坏了？</a><a class="depth-3" href="#33-纠正-log-1-误判为什么20-分钟停充补焊暂好第一天正常随后恶化" data-astro-cid-7natcuz3>3.3 纠正 Log 1 误判：为什么“20 分钟停充、补焊暂好、第一天正常随后恶化”？</a><a class="depth-2" href="#四送修后的极长跨板飞线是正规补断线还是偷懒接地" data-astro-cid-7natcuz3>四、送修后的“极长跨板飞线”：是正规补断线，还是偷懒接地？</a><a class="depth-2" href="#五ch340-裸铜线事故与副板-455pt9b0l01-现场勘察" data-astro-cid-7natcuz3>五、CH340 裸铜线事故与副板 455PT9B0L01 现场勘察</a><a class="depth-3" href="#51-副板勘察与干扰项排除白色焊锡凸起是什么" data-astro-cid-7natcuz3>5.1 副板勘察与干扰项排除（白色焊锡凸起是什么）</a><a class="depth-3" href="#52-锁定烧糊芯片-u10-的型号与引脚定义" data-astro-cid-7natcuz3>5.2 锁定烧糊芯片 U10 的型号与引脚定义</a><a class="depth-2" href="#六硬核物理拆解为什么断电-10ω能把带保护的-sy6288c20aac-烧成炭" data-astro-cid-7natcuz3>六、硬核物理拆解：为什么“断电 10Ω”能把带保护的 SY6288C20AAC 烧成炭？</a><a class="depth-3" href="#61-外设端为什么断电测出-10ω-绝不等于通电只有-05a" data-astro-cid-7natcuz3>6.1 外设端：为什么断电测出 10Ω 绝不等于通电只有 0.5A</a><a class="depth-3" href="#62-主机端按-sy6288c20aac-规格书硬算带保护为何仍碳化" data-astro-cid-7natcuz3>6.2 主机端：按 SY6288C20AAC 规格书硬算“带保护为何仍碳化”</a><a class="depth-2" href="#七主板-usb-排障实测为什么拆掉副板后主板坏口直接复活" data-astro-cid-7natcuz3>七、主板 USB 排障实测：为什么拆掉副板后，主板坏口直接复活？</a><a class="depth-3" href="#71-万用表二极管挡实测找准-vbus避开表笔二次短路" data-astro-cid-7natcuz3>7.1 万用表二极管挡实测：找准 VBUS，避开表笔二次短路</a><a class="depth-3" href="#72-物理隔离验证拆掉副板主板失效-usb-口瞬间恢复" data-astro-cid-7natcuz3>7.2 物理隔离验证：拆掉副板，主板失效 USB 口瞬间恢复</a><a class="depth-3" href="#73-烧毁副板-455pt9b0l01-的后续维修边界" data-astro-cid-7natcuz3>7.3 烧毁副板 455PT9B0L01 的后续维修边界</a><a class="depth-2" href="#八每次彻底断电拆机的固定附赠坑bios-复位与-intel-vmd-0x7b" data-astro-cid-7natcuz3>八、每次彻底断电拆机的固定附赠坑：BIOS 复位与 Intel VMD 0x7B</a><a class="depth-2" href="#九沉淀一套可复用的笔记本板级排障-sop-与底线清单" data-astro-cid-7natcuz3>九、沉淀一套可复用的笔记本板级排障 SOP 与底线清单</a><a class="depth-3" href="#1-拆焊大铜皮连接器的工具底线" data-astro-cid-7natcuz3>1. 拆焊大铜皮连接器的工具底线</a><a class="depth-3" href="#2-对热机-20-分钟后规律性故障的排查敏感度" data-astro-cid-7natcuz3>2. 对“热机 20 分钟后规律性故障”的排查敏感度</a><a class="depth-3" href="#3-自制串口调试外设的上电隔离规范" data-astro-cid-7natcuz3>3. 自制串口/调试外设的上电隔离规范</a><a class="depth-3" href="#4-板级排障原则先测量隔离后动刀换件" data-astro-cid-7natcuz3>4. 板级排障原则：先测量隔离，后动刀换件</a></div></details><div class="article-grid" data-astro-cid-7natcuz3><div class="prose" data-astro-cid-7natcuz3><p>上一篇维修记录（<a href="/archives/acer-dc-fix-log-2">Acer Nitro 5（AN515-58）DC 电源接口维修log</a>）写完的时候，结论停在一个看起来很圆满的位置：换完新的 DC 母座，补焊了一遍 GND 固定脚，连续跑了四十多分钟没再掉充电，就顺手把帖子结了尾。</p>
+<p>真实情况没停在那里。新插座装上去第一天确实稳住了，但没过多久，充电断断续续的老毛病又卷土重来，而且比之前更彻底——后面干脆送去店里修，拿回来能正常用了，但自己也没马上再拆开看里面动了什么。</p>
+<p>再后来，轮到另一件事找上门。做串口调试时图省事，我把一块 CH340 模块的 <code>VCC</code>、<code>GND</code>、<code>D+</code>、<code>D-</code> 四根线直接用裸铜线飞出来，先后往笔记本右侧副板的 USB 口和左侧主板的其中一个 USB 口里各插了一次。结果右边的 IO 副板当场把一颗 5 脚小芯片烧成了炭坑，左面主板两个 USB 口里插过线的那个也直接罢工。为了查主板到底伤没伤，我把机器彻底拆散，顺手把之前那次送修后留在主板背面的痕迹也翻了出来——赫然看到一根细得像头发丝的漆包线，从 DC 电源口一路斜着横跨 CPU、GPU 散热器金属背板，拉了十几厘米焊到了主板另一头的某个过孔上。</p>
+<p>把前后这两拨事情放在一起，其实刚好把这台 <strong>Acer Nitro 5（2023 款暗影骑士·擎，AN515-58 / N22C1）</strong> 的两套核心供电体系全掀开了：</p>
+<ul>
+<li><strong>第一套（19.5V 输入与电池充电链路）</strong>：涉及主板 <code>Compal IH50A LA-L978P Rev 1A</code> 第 82、85 页的 <code>PJP101</code> DC 母座机械检测触点 <code>ADAPDET</code>、输入隔离 MOS 群 <code>PQB11–14</code>、<code>R005</code> 检流电阻、远端反相开关管 <code>PQB23 (2N7002KW)</code> 与主充电管理芯片 <code>PUB1 (TI BQ24800)</code>。顺着上一篇自己拍的拆焊空焊盘高清图放大细看，才发现第一篇里“补焊 GND 解决 20 分钟停充”的判断其实偏了，真正被 10 元劣质烙铁干烤废掉的，是 <code>ADAPDET</code> 那颗紧贴圆形定位孔的极小通孔焊盘。</li>
+<li><strong>第二套（+5VALW 三路 USB 分配与公共使能链路）</strong>：涉及主板第 71–73 页的 <code>US1 (SLGC55544/CW3046)</code>、<code>UT4 (SY6288C20AAC)</code>、<code>UT11/UT12 (GL9901VE)</code>，以及右侧 IO 副板 <code>455PT9B0L01</code>（交叉参考同系 <code>HH514 LS-L971P</code> 第 3 页）上的 <code>U10 (SY6288C20AAC)</code>、<code>U11</code> 与 <code>TL1 (TAIMAG IH-115-F)</code>。断电实测外设明明有 <code>10Ω</code>，为什么能把一颗带 2A/3A 限流和过温保护的芯片直接烧到封装碳化，以及为什么拔掉副板后主板坏掉的 USB 口会立刻恢复，背后也都有清晰的电路规格和物理机理。</li>
+</ul>
+<p>这篇 Log 2 不按流水账写情绪，直接按硬件工程复盘的方式，把前后两轮故障的时间线、实拍微距图、原理图拓扑、芯片手册参数、万用表实测数据和拆修规范整理归档。</p>
+<div class="lab-shift-grid">
+  <div class="lab-shift-card before">
+    <span class="shift-eyebrow">LOG 1 阶段判断 · 经验直觉与遗留误判</span>
+    <h4>当时以为只是机械弹片与 GND 虚焊，对保护电路过于乐观</h4>
+    <ul>
+      <li><strong>对 20 分钟停充的误判</strong>：看到补焊 GND 后撑了 40 分钟，就归因于负极接触电阻偏大，没注意到 <code>ADAPDET</code> 小通孔在初次拆焊时已经掉盘裂壁。</li>
+      <li><strong>对跨板飞线一头雾水</strong>：送修回来充电恢复后，看到背面横跨十几厘米的细漆包线，不确定它是补断线还是强行短接接地绕过检测。</li>
+      <li><strong>对 10Ω 与保护芯片的误解</strong>：按纯电阻估算 <code>5V / 10Ω = 0.5A</code>，以为不会烧坏 USB 口；且误以为内置过流/过温保护的开关芯片不会物理烧糊。</li>
+    </ul>
+  </div>
+  <div class="lab-shift-card after">
+    <span class="shift-eyebrow">LOG 2 板级实证 · 原理图 + 微距图 + 实测闭环</span>
+    <h4>两条故障链独立闭环，每个异常现象都对应具体器件与物理参数</h4>
+    <ul>
+      <li><strong>DC 链路实锤</strong>：高清空焊盘图直接拍到 <code>ADAPDET</code> 小孔铜环脱落、蓝油烤焦与 <code>2R2</code> 下方翘铜皮；热膨胀系数差（FR-4 Z 轴 3–4× 铜）完整解释 20 分钟热断路与次日恶化。</li>
+      <li><strong>跨板飞线定性</strong>：微距核对两端落点分别为 <code>PJP101</code> 独立小检测脚与 <code>PQB22/25</code> 上方过孔，确认为点对点内层断线补救，而非偷懒接地。</li>
+      <li><strong>USB 联锁验证</strong>：主板两口压降 <code>0.543V / 0.573V</code> 无短路，副板 <code>0Ω</code> 短路；拆离副板释放公共使能 <code>EC_USB_EN</code> 后主板 USB 立即恢复，免于误动 <code>UT11/12</code> 与 <code>UT4</code>。</li>
+    </ul>
+  </div>
+</div>
+<hr>
+<h2 id="一两轮故障全景与器件清单">一、两轮故障全景与器件清单</h2>
+<p>把这台机器前后折腾出来的现象拆开看，其实可以归拢成三条互不串联、但在同一台机身上接连冒头的技术线：<strong>DC 电源输入与检测链</strong>、<strong>CH340 裸线引发的 USB 供电与联锁链</strong>，以及每次拆电池检修都会附带触发一次的 <strong>BIOS / Intel VMD 引导链</strong>。</p>
+<p>下面的交互式节点-叶子故障树把所有现象、器件位号、电路机理与实拍证据收束在一起。点选任意分支或叶子节点，右侧会同步标出完整因果路径；也可以按领域过滤或折叠子树。</p>
+<div data-nitro-lab="fault-tree">
+  <noscript>
+    <p>交互式故障树（需启用 JavaScript）：涵盖 3 大分支——1) DC 链路与跨板飞线（原座弹片塌陷 → 10 元烙铁干烤致 ADAPDET 掉盘 → FR-4 Z 轴热膨胀 20 分钟断路 → 跨板飞线修复与机械固定隐患）；2) CH340 裸线与副板 U10 烧毁链（裸线错位反接 → 半导体非线性导通与热失控 → SY6288C20AAC 2.8A 折返 11–14W 瞬耗与 6V 耐压被反峰击穿 → 拖低公共 EC_USB_EN 致主板 JUSB2 假死，拆副板恢复）；3) 断电检修触发 CMOS 复位与 Main 页 Ctrl+S 恢复 Intel VMD。</p>
+  </noscript>
+</div>
+<p>在往下逐段拆原理图和实拍照片之前，先把本机确认过的板号、核心芯片型号、封装和关键参数集中成一份物料对照表，后文提到任何位号都可以直接回头查这一张表。</p>
+<table>
+<thead>
+<tr>
+<th>所在板卡</th>
+<th>原理图位号</th>
+<th>器件型号 / 丝印</th>
+<th>封装与类型</th>
+<th>原理图页码 / 物理位置</th>
+<th>电路职责与本机实测状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主板 <code>IH50A LA-L978P Rev 1A</code></td>
+<td><code>PJP101</code></td>
+<td>5.5×1.7mm 贴板 DC 座</td>
+<td>多脚直插贴板座</td>
+<td>P.82 · 后置双风扇中间凸起</td>
+<td>中心 <code>+19V</code>、两侧主 <code>GND</code>、6 壳地槽 + 1 颗独立 <code>ADAPDET</code> 小孔（初次拆焊掉盘）</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>PQB11–PQB14</code></td>
+<td>大电流 N-MOSFET 群</td>
+<td>DFN 5×6 功率管</td>
+<td>P.82 · 紧贴 DC 座背面</td>
+<td>背靠背输入防反接与隔离开关，由 <code>BQ24800</code> 的 <code>ACDRV</code> 驱动</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>PRB42</code> / <code>R005</code></td>
+<td><code>5mΩ</code> 合金检流电阻</td>
+<td>2512 大功率贴片</td>
+<td>P.82 · 紧贴 <code>PQB12/14</code></td>
+<td>监测适配器输入总电流并回传 <code>BQ24800</code></td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>PQB23</code></td>
+<td><code>2N7002KW</code></td>
+<td>SOT-323 小信号 MOS</td>
+<td>P.85 · 远端充电区（<code>PQB22/25</code> 旁）</td>
+<td>受 <code>ADAPDET</code> 控栅：插头未到位时导通并把 <code>ACDET</code> 拉低到地</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>PUB1</code></td>
+<td><code>TI BQ24800</code></td>
+<td>QFN 充电管理 IC</td>
+<td>P.85 · 靠近前排电池座</td>
+<td>验证 <code>ACDET (2.4–2.6V)</code> 后出 <code>ACOK/ACDRV</code>，经 <code>PLB11/PQB2/PQB15</code> 管 <code>AP21D8M</code> 电池</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>US1</code></td>
+<td><code>SLGC55544</code> / <code>CW3046</code></td>
+<td>USB 充电管理 IC</td>
+<td>P.71 · 主板左侧 <code>JUSB1</code> 旁</td>
+<td>负责主板 <code>JUSB1</code> 独立 5V 供电与充电协议；事故期间全程正常（压降 <code>0.573V</code> 或 <code>0.543V</code>）</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>UT4</code></td>
+<td><code>Silergy SY6288C20AAC</code></td>
+<td>SOT23-5 高边开关</td>
+<td>P.72 · 主板左侧 <code>JUSB2</code> 旁</td>
+<td>负责主板 <code>JUSB2</code> 5V 2A 供电，Pin 4 与副板 <code>U10</code> 共用 <code>EC_USB_EN</code>；拆副板后恢复</td>
+</tr>
+<tr>
+<td>主板 <code>LA-L978P</code></td>
+<td><code>UT11 / UT12</code></td>
+<td><code>Genesys GL9901VE</code></td>
+<td>QFN 方形中继器</td>
+<td>P.71–72 · 主板双 USB 中间并列</td>
+<td>USB 3.1 10Gbps 高速差分信号中继器，不走 5V VBUS；本机完好</td>
+</tr>
+<tr>
+<td>副板 <code>455PT9B0L01</code>（参考 <code>LS-L971P</code>）</td>
+<td><code>U10</code></td>
+<td><code>Silergy SY6288C20AAC</code></td>
+<td>SOT23-5 高边开关</td>
+<td>副板 P.3 · 紧邻 <code>TL1</code> 与 <code>U11</code></td>
+<td>负责副板 <code>JUSB3</code> 5V 供电；CH340 裸线事故中<strong>封装碳化炸毁</strong>，副板 VBUS 对地 <code>0Ω</code></td>
+</tr>
+<tr>
+<td>副板 <code>455PT9B0L01</code></td>
+<td><code>TL1</code></td>
+<td><code>TAIMAG IH-115-F (2308)</code></td>
+<td>24-pin 宽体贴片</td>
+<td>副板左上 · 紧贴 <code>U10</code> 与 <code>JRJ45</code></td>
+<td>千兆以太网隔离变压器；右缘轻微沾染 <code>U10</code> 炸毁烟熏</td>
+</tr>
+<tr>
+<td>副板 <code>455PT9B0L01</code></td>
+<td><code>JIO1 / JIO2</code></td>
+<td>供电控制座 / 主宽排座</td>
+<td>板对板排线座</td>
+<td>副板左侧边缘</td>
+<td>承载 <code>+5VALW2</code>、<code>EC_USB_EN</code> 与 USB/网口/音频/扬声器信号回连主板</td>
+</tr>
+<tr>
+<td>外设（事故源）</td>
+<td><code>CH340</code></td>
+<td>WCH USB 转串口芯片</td>
+<td>裸铜线飞出模块</td>
+<td>外部飞线测试件</td>
+<td>正常 5V 工作电流 <code>12–30mA</code>；事故后断电测 <code>VCC–GND</code> 仅剩 <code>10Ω</code>，确认击穿</td>
+</tr>
+</tbody>
+</table>
+<p>这里先说明一条严谨的边界：我这块副板上的丝印是 <strong><code>455PT9B0L01</code></strong>，公网能拿到完整 PDF 原理图的是同系列交叉适配的 <strong><code>HH514 LS-L971P</code></strong>（第 3 页右下角标明 <code>U10 = SY6288C20AAC</code>，封装 SOT23-5，周边紧挨 <code>U11</code>、<code>TL1</code>、<code>JIO1</code> 和 <code>JUSB3</code>）。实拍板上 <code>U10</code> 的封装脚数、周边位号编号以及拆离副板后主板 <code>UT4</code> 同步恢复的行为，都与该参考原理图高度吻合；在拿到 <code>455PT9B0L01</code> 原厂同版图之前，把它定性为“高置信度同型号/同脚位高边限流开关”是更稳妥的表述。</p>
+<hr>
+<h2 id="二整机空间布局与双轨供电拓扑为什么一根线要跨十几厘米">二、整机空间布局与双轨供电拓扑：为什么一根线要跨十几厘米</h2>
+<p>拆开主板背面看到那根横跨半块板子的极长漆包线时，第一反应基本都是疑惑：为什么 DC 电源口和充电控制电路不放在一起，非要隔着整张主板互相找？</p>
+<p>看一眼开盖后的整机空间照，物理约束其实非常直白。这并不是设计偷懒，而是高功耗游戏本在<strong>四出风散热风道、大电流最小损耗路径、电池配重</strong>三个硬条件之间算出来的折中。</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/01-chassis-power-zones.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/01-chassis-power-zones.jpg" alt="Acer Nitro 5 AN515-58 开盖整机四大功能分区标注图：后置 DC 凸起区、中央 CPU/GPU VRM 阻隔带、远端充电区、前排电池组与右缘副板" width="1400" height="1050" loading="eager" fetchpriority="high" /></a>
+  <figcaption>图 1：AN515-58 拆开散热模组后的整机物理分区。后置 DC 口（①）与靠近电池排线的充电控制区（③）被巨大的 CPU/GPU 核心与供电相（②）硬生生隔成两头；右缘则是本次烧毁 U10 的 455PT9B0L01 独立 IO 副板（④）。</figcaption>
+</figure>
+<p>把图 1 里的四个区域和主板供电走向合在一起看，逻辑立刻就顺了：</p>
+<ol>
+<li><strong>为什么 DC 口必须在机身后侧正中间的窄凸起上？</strong>
+2022–2023 款 Nitro 5 的机身左右后半段完全让给了两套大尺寸离心风扇和侧向铜鳍片。180W–230W 适配器的圆口插头又粗又硬，放左侧会挡左手和侧出风口，放右侧会顶鼠标手；机身正后方双风扇夹出来的那块“凸字形舌头”成了唯一合理的落脚点，于是 DC 口（<code>PJP101</code>）、Type-C（<code>JUSBC1</code>）和 HDMI 全挤在这一条窄边上。</li>
+<li><strong>大电流其实根本没绕远路，最先吃电的是 CPU 和 GPU</strong>
+高负载玩游戏或跑编译时，整机 80% 以上的功率都在 CPU 和独显 GPU 身上。回头看背面近照就会发现，主板把背靠背输入隔离管 <strong><code>PQB11–PQB14</code></strong> 和 <code>5mΩ</code> 输入检流电阻 <strong><code>R005</code></strong> 直接贴着 DC 母座背面放，适配器 <code>19.5V</code> 进来后，经过不到两厘米的宽铜皮立刻进入公共点 <code>B+ / +19VB</code>，转身就喂给紧挨在下方（图 1 区域 ②）的十几相 CPU/GPU 核心 VRM。从主功率效率的角度看，这反而是损耗最低的排布。</li>
+<li><strong>充电芯片（<code>BQ24800</code>）为什么必须远离 DC 口、缩到主板另一头？</strong>
+大容量锂电池（图 1 下方 <code>AP21D8M</code>，4 芯 <code>15.4V / 57.48Wh</code>）为了平衡屏幕转轴重量，只能铺在最前排掌托底下。<code>PUB1 (TI BQ24800)</code> 和外围的同步降压开关管、电感（<code>PLB11</code>、<code>PQB2</code>、<code>PQB15</code>、<code>PQB22</code>、<code>PQB25</code>）承担的是 3–5A 级高频开关充电，以及瞬时大负载下电池反向通过 Hybrid Power Boost 向公共点补电的任务。开关电源的功率环路面积越长，寄生电感和辐射 EMI 就越失控，因此充电管理区必须死死贴着电池排线插座（图 1 区域 ③）布置。</li>
+<li><strong>跨整板走的只是微安级低速信号，平时藏在 8–10 层板夹层里</strong>
+既然 DC 口在最顶、充电管理芯片在右下、中间夹着两颗巨型发热核心和金属散热背板，两头之间必然要互相通信：大电流公共点靠内层一整片完整电源铜皮（Plane）直通，而像 <strong><code>ADAPDET</code></strong> 这种纯直流开关电平（不是 <code>0V</code> 就是高阻，电流微安级，没有高速信号完整性包袱），在 8–10 层高密度 PCB 里直接走内层细线穿过去几乎零成本。平时你根本看不到这根线；只有当它的通孔焊盘被弄废、与内层断了连接，维修员无法剖开多层板修内层，只能从表面拉一根直线明线跨越十来厘米时，这段原本隐形的跨度才突然暴露在眼前。</li>
+</ol>
+<p>把 DC 输入链和 USB 三路供电链合在同一张交互拓扑图里，两套系统的关系会更清楚。你可以直接切换下方的 4 个真实故障工况，或者点选图中任意一颗芯片，查看它的实测数值和电路角色。</p>
+<div data-nitro-lab="power-topology">
+  <noscript>
+    <p>交互式双轨供电拓扑图（需启用 JavaScript）：上半区为 DC 19.5V 链路（PJP101 → PQB11–14 + R005 → CPU/GPU VRM，以及 PJP101 ADAPDET 经跨板线 → PQB23 2N7002KW → PUB1 BQ24800 ACDET → ACDRV 驱动隔离管并经 PLB11/PQB2 接 AP21D8M 电池）；下半区为 +5VALW 三路 USB 分配（主板 US1 → JUSB1；主板 UT4 SY6288C20AAC → JUSB2；副板 U10 SY6288C20AAC → JUSB3，其中 UT4 与 U10 并联共用 EC_USB_EN 使能线，而高速数据经 UT11/UT12 GL9901VE 独立传输）。</p>
+  </noscript>
+</div>
+<p>这张拓扑图里藏着一个对后续排障至关重要的事实：<strong>DC 充电故障和 USB 烧毁故障在电气上是两条独立的系统，唯一交汇点只有极其上游的整机主电源架构，彼此不存在直接因果。</strong> 不会因为 DC 飞线导致副板 U10 炸掉，也不会因为副板烧毁去影响 DC 的 <code>ADAPDET</code> 检测。把两条线拆干净，就不会在排障时被“是不是上次修电源留下来的暗病”这种猜想带偏。</p>
+<hr>
+<h2 id="三dc-充电断续复盘pjp101-机械检测开关与初次拆焊的物理伤口">三、DC 充电断续复盘：<code>PJP101</code> 机械检测开关与初次拆焊的物理伤口</h2>
+<p>现在回头重新审视第一篇维修日志（Log 1），很多当时觉得奇怪的现象都能严丝合缝地对上号。</p>
+<h3 id="31-这颗-dc-母座内部到底有什么检测装置">3.1 这颗 DC 母座内部到底有什么检测装置？</h3>
+<p>很多人（包括换座之前的我自己）下意识以为圆口 DC 插座只有正负极两根线——中心一根细针走 <code>+19.5V</code>，外圈两片弹片夹住金属筒走 <code>GND</code>，所以充电断断续续一定是正负极松了。</p>
+<p>但宏碁 Nitro 5 / Predator 这类高功率游戏本（Compal <code>LA-L978P</code>、<code>LA-L974P</code>、<code>LA-L973P</code> 平台）的 5.5×1.7mm 贴板母座 <code>PJP101</code> 里，其实<strong>内置了一套常开（NO）机械到位检测微动开关</strong>。</p>
+<p>看看拆下旧母座后的 PCB 正面空焊盘高清图，就能一眼认出它的独立引脚位置：</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/02-dc-pads-front-annotated.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/02-dc-pads-front-annotated.jpg" alt="PJP101 拆下旧 DC 母座后的正面空焊盘标注图，清晰标出受损的 ADAPDET 独立检测小孔、2R2 下方翘起裸铜箔、完好前外壳地槽以及主正负极焊孔" width="1050" height="1031" loading="lazy" /></a>
+  <figcaption>图 2：Log 1 拆下旧 DC 座时拍下的 PJP101 正面空焊盘。后排中间大圆孔为主正极 +19V，两侧椭圆槽为主负极回流；上下两排长槽为屏蔽外壳地脚；夹在圆形定位孔下方、前两地槽与后大长槽之间的那颗孤立极小椭圆孔，就是 ADAPDET 检测开关引脚。</figcaption>
+</figure>
+<p>这套机械开关的设计初衷是为了<strong>防半插打火</strong>。180W–230W 适配器在 19.5V 下的稳态电流高达 <code>9A–12A</code>。如果圆口插头只插进去一半、外圈接触面积很小，大电流硬拉进来会在触点处拉弧发热，严重时能把塑料母座烤融。宏碁的解法非常机械、也非常直接：</p>
+<ol>
+<li>在母座腔体最深处藏一片独立的微动弹片，引出到图 2 中那颗孤立的极小通孔焊盘，网络名叫 <strong><code>ADAPDET</code></strong>（Adapter Detect）。</li>
+<li><strong>插头没插到底、轻微拔出、或者这片细弹片金属疲劳变形时</strong>：开关断开，<code>ADAPDET</code> 悬空并被电路上拉至高电平 → 远端充电区的小 N-MOS 管 <strong><code>PQB23</code>（2N7002KW）导通</strong> → 直接把主充电芯片 <strong><code>PUB1</code>（TI BQ24800）的 <code>ACDET</code> 分压引脚拉低到地</strong>。</li>
+<li>按照 <code>BQ24800</code> 的硬件规格，只有当 <code>VCC</code> 供电正常、内部 <code>REGN</code>（约 <code>6V</code>）正常、且 <strong><code>ACDET</code> 电压稳稳落在 <code>2.4V–2.6V</code> 有效窗口</strong> 时，芯片才会确认适配器有效，拉高 <code>ACOK</code> 通知 EC，同时抬升电荷泵输出约 <code>25V</code> 的 <code>ACDRV</code> 去打开背靠背输入隔离管 <code>PQB11–14</code>。</li>
+<li>只要 <code>ADAPDET</code> 弹片在微秒到毫秒级抖动断开一下，哪怕中心针和外圈的 <code>19.5V</code> 主电极压根没脱离接触，<code>PQB23</code> 也会瞬间把 <code>ACDET</code> 拉死，主板立刻关闭输入隔离管、蜂鸣报警并切回电池供电。</li>
+</ol>
+<p>对照第一篇日志里记下的故障现象：<em>“插头已经插到底，左右旋转立即掉电，甚至继续向里面施加轴向压力也会掉电”</em>——往里压插头本来只会让正负极顶得更紧，之所以照样掉电，恰恰是因为内部变形的细微动弹片在轴向过压时发生了滑脱或弹跳。</p>
+<h3 id="32-第一次自己拆焊到底把-pcb-哪里弄坏了">3.2 第一次自己拆焊，到底把 PCB 哪里弄坏了？</h3>
+<p>第一篇日志里我写得很直白：拆主板时好焊台没到，硬着头皮上了淘宝 10 块钱的劣质烙铁，对着焊盘反复干烤了很久，原厂无铅焊锡死活不化，后来等正规焊台到了加 63/37 有铅锡混合才清孔拆下。</p>
+<p>当时拆完我看了一眼板子，觉得大孔都清干净了，没往细处想。这次把当年发在博客上的那张 <code>2388×1792</code> 原图直接拉到 3 倍微距放大，物理损伤一目了然：</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/03-dc-adapdet-damage-macro.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/03-dc-adapdet-damage-macro.jpg" alt="ADAPDET 小通孔 3 倍超微距特写：对比旁边完好银色镀锡地槽，ADAPDET 小孔蓝油碳化、铜环脱落、孔内沉铜残破，2R2 电阻下方有明显翘起的裸铜箔" width="1080" height="753" loading="lazy" /></a>
+  <figcaption>图 3：图 2 核心损伤区 3× 超微距放大。对比右侧银亮完整的镀锡外壳地槽，正中间这颗 ADAPDET 小通孔顶层铜环已完全脱胶消失、蓝油发黑碳化、孔内金属化沉铜残破；左上方紧挨 2R2 电阻处还有一条已经撕起的粉红色裸铜皮。</figcaption>
+</figure>
+<p>把图 3 和当时用 10 元烙铁干烤的过程一对照，受损机理非常清晰：</p>
+<ul>
+<li><strong>热容量极度不均造成的局部烤焦</strong>：旁边 6 个外壳固定大槽直接焊在整块主板的大面积 <code>GND</code> 内层和表层铜皮上，像一块巨型散热片把 10 元烙铁那点可怜的热量全吸走了，锡根本融不透；但夹在中间的 <code>ADAPDET</code> 小孔既小又只连着一根细信号线，热容量远比地槽小得多。反复拖烤周边时，FR-4 环氧玻纤板与铜箔之间的耐温粘合层在长时间高温下率先碳化失粘（图 3 中大块焦黑发暗的蓝油区就是热解痕迹）。</li>
+<li><strong>机械拔座/吸锡拉裂 PTH 沉铜筒</strong>：金属化通孔（Plated Through-Hole, PTH）靠孔壁那层十几到二十几微米厚的电镀铜筒把顶层、内层和底层连成一体。一旦表层铜环已经烤脱胶、旁边地槽的焊锡又没完全化透，拔动旧母座或者吸锡器贴孔硬吸产生的拉扯力，会直接把 <code>ADAPDET</code> 孔壁沉铜筒拉裂甚至整圈抽脱。图 3 里 <code>2R2</code> 电阻正下方翘起的那条粉红色裸铜皮，就是高温脱胶加机械拉扯留下的直接物证。</li>
+</ul>
+<h3 id="33-纠正-log-1-误判为什么20-分钟停充补焊暂好第一天正常随后恶化">3.3 纠正 Log 1 误判：为什么“20 分钟停充、补焊暂好、第一天正常随后恶化”？</h3>
+<p>搞清楚 <code>ADAPDET</code> 通孔已经裂壁掉盘后，Log 1 里最让我百思不得其解的那个时间规律终于有了严谨的物理解释。</p>
+<p>当时装上新插座后，我记下了三个非常具体的数据和现象：</p>
+<ol>
+<li>万用表测 DC 正负极对地阻值约 <code>73kΩ</code>（无短路），充电时 DC 插头完全不烫；</li>
+<li>开机能正常识别适配器、正常充电，但跑上<strong>大约 20 分钟后突然停止充电</strong>；</li>
+<li>补焊了一遍所有 GND 固定脚后，电脑连续撑了 40 分钟以上，第一天用着也正常，但没过几天故障再次恶化直到彻底送修。</li>
+</ol>
+<p>Log 1 里我把它归结为“GND 接触电阻偏大导致局部发热压降”。现在回看，这个推论其实站不住脚：如果是主回流 GND 虚焊产生足够让 <code>BQ24800</code> 触发欠压保护的压降（哪怕只压降 1V），在 5–8A 负载下虚焊点本身就会产生 <code>5–8W</code> 的集中发热，DC 插头和母座外壳几分钟内就会烫手，不会出现“插头温度完全正常、20 分钟后干脆利落断开充电”的表现。</p>
+<p>真正吻合全部现象的，是多层 PCB 维修里最经典的 <strong>通孔孔壁微裂纹热断路（Cracked Barrel Thermal Open）</strong>：</p>
+<ul>
+<li><strong>刚焊好冷态能通</strong>：虽然 <code>ADAPDET</code> 通孔的顶层铜环没了、孔壁沉铜已经开裂，但看图 4（自己第一次焊完新母座时的主板背面照），母座的 <code>ADAPDET</code> 金属小脚穿到背面后，底面还有残留焊锡勉强把引脚和裂开的内层断面/残余铜壁压在一起。常温下这点微米级接触足以让微安级的 <code>ADAPDET</code> 信号接地拉低，所以冷机刚开完全正常。</li>
+<li><strong>20 分钟热机撑开裂纹</strong>：FR-4 环氧玻纤板在板面方向（X/Y 轴）有玻璃纤维布拉住，热膨胀系数约 <code>14–17 ppm/°C</code>，和铜（<code>~17 ppm/°C</code>）接近；但在<strong>垂直板厚方向（Z 轴）<strong>没有玻纤约束，热膨胀系数高达 <strong><code>50–70 ppm/°C</code></strong>，是铜的 <strong>3 到 4 倍</strong>。开机运行 20 分钟左右，紧挨在几厘米外的 CPU/GPU 多相 VRM 和背面 <code>PQB11–14</code> 把这片 PCB 烘热，FR-4 沿 Z 轴膨胀直接把原本靠压力勉强贴合的孔壁铜筒裂纹</strong>垂直拉开零点几微米</strong>——微安级检测通路瞬间变成开路，<code>ADAPDET</code> 悬空拉高，<code>PQB23</code> 导通拉死 <code>ACDET</code>，整机干脆停充。</li>
+<li><strong>为什么补焊 GND 后突然“好了 40 分钟和第一天”？</strong> 重新拿大功率焊台给紧挨着 <code>ADAPDET</code> 仅两毫米的几个大 GND 槽加温补焊时，热传导和机械应力顺带让 <code>ADAPDET</code> 背面那个本就虚接的焊点跟着轻微回流/重新压紧，裂隙暂时又合上了，于是第一天看起来安然无恙。但经过后面几轮开关机冷热循环，叠加日常插拔充电头对母座施加的剪切力，裂纹彻底拉宽、断面在空气中氧化发黑，最终变成永久性间歇断连。</li>
+</ul>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/04-dc-first-solder-back.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/04-dc-first-solder-back.jpg" alt="第一次自行焊接新 DC 母座后的主板背面照：标注 PQB11-14 输入保护管、R005 检流电阻、当时尚未飞线的 ADAPDET 虚接小脚及相邻大外壳地槽" width="1050" height="913" loading="lazy" /></a>
+  <figcaption>图 4：Log 1 自行焊完新 DC 座后的主板背面实拍。紧贴白色定位孔右上角的那颗小焊点就是 ADAPDET 引脚，当时底部已显焦黑润湿不良；上方紧挨着的就是 PQB11–14 输入保护 MOS 群与 R005 检流电阻。</figcaption>
+</figure>
+<p>为了把整个检测逻辑与热断路过程理顺，下面用状态机流程图对照 4 种真实工况，包括后文要用到的“万用表 10 秒甄别飞线性质”步骤。</p>
+<div data-nitro-lab="adapdet-flow">
+  <noscript>
+    <p>ADAPDET 状态机流程：完全插紧 → ADAPDET=0V → PQB23(2N7002)截止 → BQ24800 ACDET=2.4–2.6V → ACOK=H/ACDRV≈25V 正常充；若弹片塌陷或 20 分钟升温导致受损孔壁裂纹撑开断路 → ADAPDET 悬空拉高 → PQB23 导通拉低 ACDET → 立即蜂鸣停充。</p>
+  </noscript>
+</div>
+<hr>
+<h2 id="四送修后的极长跨板飞线是正规补断线还是偷懒接地">四、送修后的“极长跨板飞线”：是正规补断线，还是偷懒接地？</h2>
+<p>后来自行排查无果送修，拿回来充电彻底恢复稳定。直到最近为了查副板 USB 烧毁把整块主板拆下来翻面，才第一次看清维修师傅在背面干了什么——一根极细的漆包线横穿整张主板背面，把两头死死连了起来。</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/05-dc-jumper-full-route.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/05-dc-jumper-full-route.jpg" alt="维修后主板背面极长飞线全景路径标注图：从右下 DC 座 ADAPDET 脚起飞，横跨 GPU/CPU 金属散热背板与 PCV136-138 电容，直达左上 PQB22/PQB25 上方过孔" width="1400" height="1050" loading="lazy" /></a>
+  <figcaption>图 5：送修后主板背面全貌。细漆包线从右下方 DC 座独立小检测脚出发，斜穿整个主板背面、裸露压过散热器金属背板与多颗贴片元件（PCV136–138），最终落于左上角充电控制区 PQB22 / PQB25 上方的 PCB 过孔。</figcaption>
+</figure>
+<p>在电脑维修圈子里，遇到宏碁 Nitro 5 <code>ADAPDET</code> 充电断续，其实存在<strong>两种截然不同的改法</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>处理方式</th>
+<th>电气原理</th>
+<th>是否保留防半插保护</th>
+<th>工程评价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>点对点补飞断线</strong></td>
+<td>把 DC 母座的 <code>ADAPDET</code> 检测开关脚，直接用飞线重新接到充电区 <code>PQB23</code> 门极侧的 <code>ADAPDET</code> 网络过孔</td>
+<td><strong>保留</strong>（插头插到底才接地，拔出恢复高阻）</td>
+<td>正规板级断线修复，不改原厂保护逻辑</td>
+</tr>
+<tr>
+<td><strong>强行永久接地绕过</strong></td>
+<td>放弃 DC 座内部机械开关，直接把充电区 <code>ADAPDET</code> 网络焊到主板 <code>GND</code>（永久强制 <code>0V</code>）</td>
+<td><strong>丧失</strong>（主板以为插头永远完全插入）</td>
+<td>应急可用，但失去高功率半插防打火保护，部分机型还可能扰乱 EC 电源状态管理</td>
+</tr>
+</tbody>
+</table>
+<p>起初还没把两端拍清放大前，我也在怀疑师傅是不是偷懒直接把检测信号焊地绕过了。但把图 5 的左右两端各自做超微距裁剪拼在一起对照，结果非常干脆：</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/06-dc-jumper-ends-compare.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/06-dc-jumper-ends-compare.jpg" alt="极长飞线左右双端超微距对照拼图：左图 DC 座端飞线精准焊在独立 ADAPDET 检测脚并避开相邻大外壳地脚；右图充电控制端落于 PQB22 上方走线过孔" width="1304" height="600" loading="lazy" /></a>
+  <figcaption>图 6：飞线双端超微距核对。左图（DC 座端）：漆包线明显跨过相邻的银色大外壳地脚，精准焊在紧贴白色圆孔边缘的独立 ADAPDET 检测小脚上；右图（充电区端）：精准落在大白螺丝孔右下、PQB22 上方的走线过孔上。</figcaption>
+</figure>
+<p>这里有两层相互印证的硬证据：</p>
+<ol>
+<li><strong>几何与效率反证</strong>：如果维修师傅只是想把远端 <code>PQB23</code> 侧的 <code>ADAPDET</code> 强行接地绕过，他在 <code>PQB22 / PQB25</code> 旁边 1 毫米处随便刮一块大面积地铜皮点一下锡就完事了，根本没必要费劲巴拉拉一根十几厘米的漆包线横穿整块主板去接 DC 座。</li>
+<li><strong>微距焊点直证（图 6 左）</strong>：在 DC 座这一端，漆包线并没有焊在旁边面积大、好上锡的银色外壳地脚上，而是绕过地脚，精准落回了图 2/图 3 里那颗紧贴白色圆孔边缘、之前被我烤掉盘的 <strong><code>ADAPDET</code> 独立检测小脚</strong>上。</li>
+</ol>
+<p>也就是说，维修师傅拆机排查后准确锁定了我第一次拆焊留下的内层断连，用最直接的跨板飞线<strong>恢复了原厂的 <code>ADAPDET</code> 机械到位检测通路</strong>。如果还想做一次 100% 不依赖肉眼的电学复验，不需要动烙铁，拿万用表 10 秒就能实测闭环：</p>
+<ol>
+<li>断开电池排线，拔掉外接充电器。</li>
+<li>万用表打到电阻挡，黑表笔接主板任意螺丝孔大面积 <code>GND</code>，红表笔轻触飞线任意一端焊点。</li>
+<li><strong>空口未插 DC 头时</strong>，读数应为数 <code>kΩ</code>～数十 <code>kΩ</code> 甚至更高；随后把<strong>未接市电的空充电器 DC 插头</strong>完全插进母座，如果阻值瞬间跳变至接近 <code>0Ω</code>，即 100% 证实原厂开关与补线均处于完好受控状态（若空口直接测得 <code>~0Ω</code>，才说明线路某处被强行接了地）。</li>
+</ol>
+<p>不过，这根飞线的<strong>电气思路虽然靠谱，施工机械可靠性却有明显短板</strong>。从图 5 可以清楚看到，这么细的漆包线长距离压在 GPU/CPU 金属散热背板边缘以及 <code>PCV136</code>、<code>PCV137</code>、<code>PCV138</code> 等大颗贴片钽电容上方，整条线上<strong>连一小段固定胶带都没贴</strong>。游戏本满载时这片区域反复在 35°C–85°C 之间热胀冷缩，加上以后清灰换硅脂难免拆装散热模组，一旦金属背板锐边磨穿漆皮，轻则 <code>ADAPDET</code> 再次短路接地或被拉断停充，重则如果蹭到旁边供电节点就会直接拉出新故障。正确的善后动作很简单：保留这根飞线，不要去扯动两头脆弱的焊点，直接用**耐高温聚酰亚胺绝缘胶带（金手指高温胶带）**在背板边缘和走线中段垫底、分段压贴固定即可。</p>
+<hr>
+<h2 id="五ch340-裸铜线事故与副板-455pt9b0l01-现场勘察">五、CH340 裸铜线事故与副板 <code>455PT9B0L01</code> 现场勘察</h2>
+<p>DC 充电线的问题收尾后没安生多久，第二轮事故完全是自己操作图省事撞上去的。</p>
+<p>当时在折腾一块 <code>CH340</code> USB 转串口模块，手头没现成的公头转接板，直接从板上把 <code>VCC</code>、<code>GND</code>、<code>D+</code>、<code>D-</code> 四根线剥出裸铜线飞了出来，想直接插进笔记本的 USB-A 母座临时通信。先插了一次机身右侧 IO 副板上的 USB 口（<code>JUSB3</code>），发现不对劲，又顺手往左侧主板上的其中一个 USB 口也插了一次。</p>
+<p>结果非常干脆：</p>
+<ul>
+<li>机身左侧主板的两个 USB 口里，<strong>插过裸线的那个口不能用了</strong>，另一个没插过的口依然正常；</li>
+<li>机身右侧的 IO 副板拆下来翻开一看，板子上一颗 5 脚小芯片直接烧糊炸坑，周边一层黑烟，连旁边大芯片的边沿都被熏黑了。</li>
+</ul>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/07-daughterboard-455pt9b0l01.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/07-daughterboard-455pt9b0l01.jpg" alt="455PT9B0L01 IO 副板全景标注图：标注 TL1 千兆网变 TAIMAG IH-115-F、烧毁炸坑的 U10（SY6288C20AAC）、U11、JRJ45、JIO1、JIO2、JUSB3、JHS1 与 JSPK1" width="1100" height="1287" loading="lazy" /></a>
+  <figcaption>图 7：拆下来的右侧 IO 副板（丝印 455PT9B0L01）。板载千兆网口（JRJ45）+ 隔离变压器（TL1）、1 个 USB 3.0 口（JUSB3）、3.5mm 音频口（JHS1）及扬声器座（JSPK1）；紧挨 TL1 与 JRJ45 之间的 U10 已完全炸裂碳化。</figcaption>
+</figure>
+<h3 id="51-副板勘察与干扰项排除白色焊锡凸起是什么">5.1 副板勘察与干扰项排除（白色焊锡凸起是什么）</h3>
+<p>刚拆下副板排查时，除了正面明显烧糊的 <code>U10</code>，板子背面蓝色阻焊层上还散布着密密麻麻的银白色小焊锡凸点，以及一块四边排列的 QFN 空焊盘。第一眼很容易误以为是芯片炸毁溅出来的焊锡珠或者 PCB 受热鼓包。</p>
+<p>核对制造工艺特征后，这些背面银点其实全都是正常的 SMT/ICT 工厂特征，和烧毁无关：</p>
+<ul>
+<li><strong>测试点 / 焊珠探测工艺（Bead Probe Technology）</strong>：工厂自动化针床做 ICT（在线测试）时，特意在走线上开窗堆出规则的圆润小锡珠，方便弹簧探针精准压触测通断和电压；</li>
+<li><strong>开窗过孔（Via）与预留空焊位（DNP）</strong>：同套 PCB 模具兼容多种高低配版本，未装芯片的 QFN 焊盘和过孔在波峰/回流焊后会自然挂锡，只要周边没有绿/蓝油起泡、焦黑或拉丝桥接，不需要也不应该去刮除。</li>
+</ul>
+<h3 id="52-锁定烧糊芯片-u10-的型号与引脚定义">5.2 锁定烧糊芯片 <code>U10</code> 的型号与引脚定义</h3>
+<p>把镜头怼近看正面碳化区（图 8），<code>U10</code> 的封装体已经彻底炸裂碳化，丝印全毁，但焊盘布局和周边器件非常清晰：</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/08-u10-burnout-macro.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/08-u10-burnout-macro.jpg" alt="U10 烧糊碳化超微距放大特写：清晰可见 SOT23-5 封装炸裂碳化、残留焊脚、相邻 U11 烟熏残留与 TAIMAG IH-115-F 右缘波及痕迹" width="1080" height="760" loading="lazy" /></a>
+  <figcaption>图 8：U10 烧毁点微距特写。可见典型的 5 引脚小型封装（SOT23-5）已完全崩裂碳化，下方 U11 与左侧千兆网变 TAIMAG IH-115-F 边缘留有明显烟熏与焦灼痕，丝印 455PT9B0L01 清晰可辨。</figcaption>
+</figure>
+<p>顺着这块板卡的周边信息一层层缩圈：</p>
+<ol>
+<li>旁边大块头 <code>TL1</code> 丝印清晰可读 <strong><code>TAIMAG IH-115-F</code></strong>，查资料是千兆以太网隔离变压器，排除 <code>U10</code> 是网卡主控的可能（封装远不够）；</li>
+<li><code>U10</code> 是 5 脚小型封装（SOT23-5），且物理位置紧邻独立供电排座 <code>JIO1</code> 和副板 USB 口 <code>JUSB3</code>，烧毁程度达到环氧树脂碳化炸裂，大概率承担直通 5V 大电流的电源负载开关角色；</li>
+<li>交叉检索同系宏碁 Nitro 5（AN515-58 / AN515-46 等）配套副板 <strong><code>HH514 LS-L971P</code></strong> 原理图第 3 页右下角，<code>U10</code> 明确标出型号为矽力杰（Silergy）<strong><code>SY6288C20AAC</code></strong>——正好也是 SOT23-5 封装，而且与主板 <code>LA-L978P</code> 第 72 页负责 <code>JUSB2</code> 供电的 <code>UT4</code> <strong>完全同型号</strong>。</li>
+</ol>
+<p>对照原理图整理出 <code>U10 (SY6288C20AAC)</code> 的 5 个引脚定义如下：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right">引脚编号</th>
+<th>引脚名称</th>
+<th>副板原理图连接网络</th>
+<th>正常开启参考电平</th>
+<th>作用说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right">Pin 1</td>
+<td><code>OUT</code></td>
+<td>副板 <code>JUSB3</code> 的 5V <code>VBUS</code></td>
+<td>约 <code>5.0V</code></td>
+<td>受控高边电源输出，直通 USB 口正极</td>
+</tr>
+<tr>
+<td style="text-align: right">Pin 2</td>
+<td><code>GND</code></td>
+<td>副板地平面</td>
+<td><code>0V</code></td>
+<td>内部控制逻辑与保护电路参考地</td>
+</tr>
+<tr>
+<td style="text-align: right">Pin 3</td>
+<td><code>OC</code>（<code>/OCB</code>）</td>
+<td>图中悬空（未接上拉）</td>
+<td>悬空</td>
+<td>开漏低有效过流/过温故障告警标志</td>
+</tr>
+<tr>
+<td style="text-align: right">Pin 4</td>
+<td><code>EN</code></td>
+<td><strong><code>EC_USB_EN</code></strong>（高有效）</td>
+<td>约 <code>3.3V</code></td>
+<td>使能输入，与主板 <code>UT4</code> Pin 4 并联共用同一根信号线</td>
+</tr>
+<tr>
+<td style="text-align: right">Pin 5</td>
+<td><code>IN</code></td>
+<td><strong><code>+5VALW2</code></strong>（经 <code>JIO1</code> 引入）</td>
+<td>约 <code>5.0V</code></td>
+<td>来自主板的上游 5V 常供轨</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="六硬核物理拆解为什么断电-10ω能把带保护的-sy6288c20aac-烧成炭">六、硬核物理拆解：为什么“断电 10Ω”能把带保护的 <code>SY6288C20AAC</code> 烧成炭？</h2>
+<p>整个排查过程中，有一个非常反直觉、也最容易让人卡壳的电学疑问：</p>
+<ul>
+<li>事后拿万用表测那个涉事的 CH340 飞线外设，阻值大约是 <code>10Ω</code>。如果拿中学欧姆定律直接套进去算：
+<ul>
+<li><code>I = 5V / 10Ω = 0.5A</code></li>
+<li><code>P = 5² / 10 = 2.5W</code></li>
+</ul>
+</li>
+<li><code>0.5A</code> 连 USB 2.0 的 <code>500mA</code> 标准上限都没超过，远低于 USB 3.0 的 <code>900mA</code>，更远低于 <code>SY6288C20AAC</code> 标称的 <code>2A</code> 额定输出和 <code>3.0A</code> 限流阈值。</li>
+<li>退一步讲，就算外设真是 <code>0Ω</code> 硬短路，<code>SY6288C20AAC</code> 数据手册里明明白白写着具备<strong>限流保护、短路折返保护和 150°C 过温自动关断</strong>，怎么会直接把封装烧成图 8 那样一个焦黑炭坑？</li>
+</ul>
+<p>把外设端（CH340 半导体负载）和主机端（SY6288C20AAC 功率开关）两边的器件物理模型同时摊开，答案就非常硬核且毫不玄学。</p>
+<h3 id="61-外设端为什么断电测出-10ω-绝不等于通电只有-05a">6.1 外设端：为什么断电测出 <code>10Ω</code> 绝不等于通电只有 <code>0.5A</code></h3>
+<p>拿数字万用表电阻挡去测一块含集成电路的板子，得到一个 <code>10Ω</code> 的数字，<strong>不能把它当成一颗 <code>10Ω</code> 的线绕电阻看待</strong>。原因在于半导体器件完全不服从线性欧姆定律：</p>
+<ol>
+<li><strong>测试电压远低于 PN 结导通门槛（非线性伏安特性）</strong>
+普通数字万用表在电阻挡输出的开路激励电压非常低，通常只有 <strong><code>0.2V–0.6V</code></strong>，刻意避开硅 PN 结约 <code>0.6V–0.7V</code> 的正向导通电压。断电测得 <code>10Ω</code>，只能说明这块 CH340 模块内部已经有某处结区被击穿或严重漏电（正常完好的 CH340 模块断电 <code>VCC–GND</code> 阻值应在数 <code>kΩ</code> 到兆欧级）。一旦插上电脑加上完整的 <strong><code>5.0V</code></strong>，电压瞬间远超 PN 结门槛，内部保护二极管、MOS 体二极管与受损硅结区深度导通，电流随电压呈指数级飙升，实际动态等效阻抗会直接塌陷到 <strong><code>&lt; 0.5Ω–1Ω</code></strong>。</li>
+<li><strong>负温度系数正反馈热失控（Thermal Runaway）</strong>
+纯金属电阻发热时晶格散射加剧、电阻变大，自带负反馈限流效果；半导体恰好相反，温度每升高几十度，本征载流子浓度呈指数级暴涨，导通压降下降、漏电流剧增。一旦 CH340 内部局部开始大电流发热，会形成“发热 → 阻抗暴跌 → 电流翻倍 → 剧烈发热”的正反馈，在毫秒到秒级时间里直接把受损结区熔融成接近 <code>0Ω</code> 的金属化硬短路。</li>
+<li><strong>裸铜线无时序插入引发 CMOS 闩锁效应（Latch-up）</strong>
+标准 USB Type-A 公头的内部机械设计藏着一个容易被忽略的细节：位于最外侧的 <code>VBUS</code>（1 脚）和 <code>GND</code>（4 脚）金属弹片，比中间的 <code>D-</code>（2 脚）和 <code>D+</code>（3 脚）<strong>长出大约 <code>1mm</code></strong>。这样每次插拔都严格保证“先接通地与电源、再接通数据信号；拔出时先断数据、后断电源”。
+用四根裸铜线手动往母座里塞，既没有机械限位也没有先后时序。一旦先蹭到 <code>D+/D-</code> 而 <code>GND</code> 还没接触好，或者 <code>VBUS</code> 碰到仅隔 <code>2.5mm</code> 的 <code>D-</code>，CH340 的 I/O 引脚电位就会超出 <code>VCC + 0.3V</code> 或低于 <code>GND - 0.3V</code>，直接触发 CMOS 工艺固有的寄生可控硅（PNPN 结构）导通。可控硅一旦触发就呈<strong>自锁低阻短路</strong>，只要 5V 电源不撤，就会在 <code>VCC</code> 与 <code>GND</code> 之间死死拉住大电流直到烧毁。</li>
+<li><strong>裸线极性反接、蹭壳短接与 CH340 <code>V3</code> 引脚误接</strong>
+USB-A 母座引脚间距只有 <code>2.0–2.5mm</code>，周围整圈金属屏蔽壳直接连着 <code>GND</code>。裸线插口稍微一抖，要么 <code>VBUS</code> 直接蹭壳对地死短，要么左右看反导致 <code>VCC/GND</code> 极性反接（芯片内部所有反向 ESD 二极管集体正向导通，正向压降仅 <code>~0.7V</code>）。此外，如果涉及自焊 CH340 裸芯片，还有一个极常见致命错误：<strong>CH340 在 <code>5V</code> 供电模式下，<code>V3</code> 引脚是内部 <code>3.3V</code> 稳压器的输出脚，只能接 <code>0.01–0.1µF</code> 电容到地</strong>；只有整片采用 <code>3.3V</code> 供电时才把 <code>V3</code> 与 <code>VCC</code> 短接。若误把 <code>V3</code> 接上 <code>5V</code>，内部 3.3V 内核会瞬间过压击穿成低阻短路。</li>
+</ol>
+<p>反过来也顺带澄清一个问题：<strong>把 CH340 的 <code>VCC / GND / D+ / D-</code> 飞出来接 USB 本身会不会烧？</strong> 答案是纯电气逻辑上不会——CH340 正常工作电流只有 <code>12–30mA</code>，USB 2.0 全速也不过 <code>12Mbps</code>，只要线序正确、外围 <code>V3</code> 接法无误、焊在绝缘可靠的正规 USB 公头上，短飞线顶多信号不好枚举失败，绝不会烧主板；真正把电脑拖下水的，是<strong>裸线直插母座造成的机械短接/反接/打火</strong>以及<strong>带故障低阻模块二次插入</strong>。</p>
+<h3 id="62-主机端按-sy6288c20aac-规格书硬算带保护为何仍碳化">6.2 主机端：按 <code>SY6288C20AAC</code> 规格书硬算“带保护为何仍碳化”</h3>
+<p>再看受害者 <code>U10 (Silergy SY6288C20AAC)</code> 的官方规格书参数，几组关键数据摆出来，一切就都说得通了：</p>
+<table>
+<thead>
+<tr>
+<th>关键规格参数</th>
+<th>官方数据手册数值</th>
+<th>事故工况下的致命含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>封装与热阻 <code>θ<sub>JA</sub></code></td>
+<td><code>SOT23-5</code> · <strong><code>250°C/W</code></strong>（标准 JEDEC 单层板）</td>
+<td>体积仅 ~3mm × 1.6mm，热量几乎散不出去</td>
+</tr>
+<tr>
+<td>允许持续耗散功率 <code>P<sub>D</sub></code></td>
+<td><strong><code>0.4W</code></strong>（常规板）至 <strong><code>1.0W</code></strong>（强铺铜极限）</td>
+<td>正常 <code>2A</code> 满载时 <code>I²·R<sub>DS(on)</sub> ≈ 4 × 0.08 = 0.32W</code>，刚好贴着封装上限设计</td>
+</tr>
+<tr>
+<td>导通电阻 <code>R<sub>DS(on)</sub></code></td>
+<td><code>70–90mΩ</code>（典型约 <code>80mΩ</code>）</td>
+<td>正常低阻导通时几乎不发热</td>
+</tr>
+<tr>
+<td>恒流限流阈值 <code>I<sub>LIM</sub></code></td>
+<td>典型 <strong><code>3.0A</code></strong>（范围 <code>2.2A–3.8A</code>）</td>
+<td>过载后芯片切入线性限流区，像一颗可变大功率电阻吃掉多余压降</td>
+</tr>
+<tr>
+<td>短路折返电流 <code>I<sub>FBC</sub></code></td>
+<td>典型 <strong><code>2.8A</code></strong>（最低 <code>2.1A</code>，<code>V<sub>OUT</sub> &lt; 1V</code> 时触发）</td>
+<td>折返幅度极小，硬短路时仍然放行近 <code>2.8A</code> 大电流</td>
+</tr>
+<tr>
+<td>过温保护 <code>OTP</code></td>
+<td><code>150°C</code> 关断，降至 <code>130°C</code> <strong>自动重试（Auto-Retry）</strong></td>
+<td>非锁死关断；故障不撤就会高频反复把芯片烤在 <code>130–150°C</code></td>
+</tr>
+<tr>
+<td>所有引脚绝对最大耐压</td>
+<td><strong><code>6.0V</code></strong>（工作上限 <code>5.5V</code>）</td>
+<td>相对 <code>5V</code> 电源轨仅有 <strong><code>1.0V</code></strong> 安全裕量</td>
+</tr>
+</tbody>
+</table>
+<p>把这两组数字代进去算一遍，立刻能看出两个直接致命的击穿窗口：</p>
+<ol>
+<li><strong>瞬时功率冲击超过封装上限 10–30 倍</strong>
+当外设进入硬短路或闩锁状态把 <code>V<sub>OUT</sub></code> 拉低到 <code>0–0.6V</code> 时，<code>SY6288C20AAC</code> 落入短路折返区，依然输出约 <strong><code>2.8A</code></strong>。此时 <code>5V</code> 与输出端之间 <code>4.4–5.0V</code> 的电压降全部落在 SOT23-5 内部那颗微米级 MOSFET 沟道上，芯片瞬时发热功率高达：
+<ul>
+<li><code>P<sub>chip</sub> = (5.0V − 0.56V) × 2.8A ≈ 12.4W</code>（完全硬短路 <code>0V</code> 时高达 <strong><code>14.0W</code></strong>）
+一颗持续散热上限只有 <code>0.4–1.0W</code> 的芝麻大小封装，瞬间吃进 <code>12–14W</code> 的能量。虽然设计上有 <code>150°C</code> 过温关断，但在剧烈热冲击下芯片局部热点（Hot Spot）来不及均匀传导到感温二极管就可能触发二次热击穿（SOA 越界），或者在 <code>150°C → 130°C</code> 的高频打嗝重启中迅速疲劳失效。</li>
+</ul>
+</li>
+<li><strong>裸线弹跳打火产生感性反峰，直接电击穿 <code>6.0V</code> 耐压红线</strong>
+裸铜线手动塞进 USB 口时，接触从来不是干脆的一下接通，而是伴随微秒/纳秒级的反复<strong>接触弹跳与打火（Contact Bounce）</strong>。二十来厘米的飞线加上板载走线自带几百纳亨的寄生电感（按 <code>L ≈ 0.3µH</code> 估算），当 <code>2.8–3.0A</code> 的短路电流在打火弹开瞬间（比如 <code>Δt = 80–120ns</code>）突然截断时，感生电动势高达：
+<ul>
+<li><code>ΔV = L · ΔI / Δt ≈ 0.3×10<sup>−6</sup> × 2.8 / (100×10<sup>−9</sup>) = 8.4V</code>
+叠加原有 <code>5V</code> 电源，芯片引脚瞬间承受的峰值尖峰轻松飙到 <strong><code>10–14V</code></strong>，直接击穿绝对最大耐压仅 <strong><code>6.0V</code></strong> 的内部功率 MOS 栅氧或漏源结。</li>
+</ul>
+</li>
+<li><strong>保护失灵后的碳化终局</strong>
+无论是热击穿还是过压击穿，只要 <code>SY6288C20AAC</code> 内部功率管被打成不可逆的低阻直通或对地击穿，片内的限流和 <code>150°C</code> 过温保护逻辑就彻底作废。接下来，笔记本主板上的 <strong><code>+5VALW / +5VALW2</code></strong> 主系统 5V 供电轨（通常由大功率 Buck 转换器提供，持续输出能力达 <strong><code>5A–10A+</code></strong>）会毫无限制地往这颗已击穿的 SOT23-5 芯片里猛灌电流——几秒之内，几十瓦的集中发热就足以把硅片和黑色环氧塑封料烤到炸裂碳化，留下图 8 里的焦坑。</li>
+</ol>
+<p>下面的交互计算器按 <code>SY6288C20AAC</code> 真实规格建模。你可以直接切换 4 个预设场景，或拖动外设动态阻抗与打火截断时间滑块，对比“纯电阻 10Ω”和“真实短路/打火”在功耗与耐压上的量级差距。</p>
+<div data-nitro-lab="u10-thermal">
+  <noscript>
+    <p>SY6288C20AAC 量化对比：纯电阻 10Ω 时电流 0.50A、压降 0.04V、芯片耗散仅 0.02W（安全）；硬短路 0.2Ω 进入 2.8A 折返区时压降 4.44V、瞬时耗散达 12.4W（超过 0.4W 封装额定 31 倍）；叠加 0.3µH 飞线在 80–120ns 弹跳断流时感性反峰超 10V，直接突破 6.0V 绝对最大耐压击穿。</p>
+  </noscript>
+</div>
+<hr>
+<h2 id="七主板-usb-排障实测为什么拆掉副板后主板坏口直接复活">七、主板 USB 排障实测：为什么拆掉副板后，主板坏口直接复活？</h2>
+<p>确定副板 <code>U10</code> 炸毁后，最让人揪心的是左侧主板——毕竟那个故障 CH340 也插过主板上的一个 USB 口，而且那个口当时确实完全不能用了。主板上是换芯片动大手术，还是有救？</p>
+<p>这一步排查绝对不能瞎猜，也不能没测就急着上风枪去吹主板芯片。结合 <code>LA-L978P</code> 原理图第 71、72 页，主板上两个 USB 口周边核心芯片一共四颗：</p>
+<ul>
+<li><strong><code>UT11</code> / <code>UT12</code>（<code>GL9901VE</code>）</strong>：照片里并排摆在两口中间的两颗正方形 QFN 芯片，它们只是 <strong>USB 3.1 10Gbps 高速信号中继器（Redriver）</strong>，完全不碰 <code>5V VBUS</code>。只要不是 5V 灌进高速差分线，单纯供电短路一般伤不到它们，排障时最忌讳上来先动这两颗。</li>
+<li><strong><code>US1</code>（<code>SLGC55544</code> / <code>CW3046</code>）</strong>：负责主板 <code>JUSB1</code>（带关机充电能力的接口）独立供电管理。</li>
+<li><strong><code>UT4</code>（<code>SY6288C20AAC</code>）</strong>：负责主板 <code>JUSB2</code> 5V 限流供电——关键在于，原理图上 <strong><code>UT4</code> 的 Pin 4（EN）和副板 <code>U10</code> 的 Pin 4（EN）挂在同一根 <code>EC_USB_EN</code> 使能线上</strong>。</li>
+</ul>
+<h3 id="71-万用表二极管挡实测找准-vbus避开表笔二次短路">7.1 万用表二极管挡实测：找准 VBUS，避开表笔二次短路</h3>
+<p>在完全断开电池和电源适配器的前提下，先用万用表<strong>二极管挡</strong>测各 USB 口 <code>VBUS</code> 对地压降（测压降时<strong>红表笔接主板 GND，黑表笔测 VBUS</strong>，注意反过来才是通电测电压时的接法）。</p>
+<p>这里插一句极容易看反的引脚定位细节：面对 USB-A 母座，<strong>蓝色塑料舌片在下方</strong>时，内部后排 4 根长触点从左到右依次是：</p>
+<table>
+<thead>
+<tr>
+<th>从左到右位置（蓝舌片在下、正视插口）</th>
+<th>第 1 根</th>
+<th>第 2 根</th>
+<th>第 3 根</th>
+<th>第 4 根（最右侧）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>信号名称</td>
+<td><code>GND</code></td>
+<td><code>D+</code></td>
+<td><code>D-</code></td>
+<td><strong><code>VBUS (+5V)</code></strong></td>
+</tr>
+<tr>
+<td>备注</td>
+<td>不要误测外圈金属屏蔽壳</td>
+<td>USB 2.0 数据</td>
+<td>USB 2.0 数据</td>
+<td>避开舌片最前端 5 根 USB 3.0 细触点</td>
+</tr>
+</tbody>
+</table>
+<p>最稳妥的做法是插一个空的 USB 公头转接板引出引脚再点表笔，防止金属表笔尖在狭小插口里打滑碰壳。实测三口对地压降的结果立刻给出了第一个定心丸：</p>
+<table>
+<thead>
+<tr>
+<th>测量接口</th>
+<th>万用表二极管挡读数（红笔 GND / 黑笔 VBUS）</th>
+<th>初步电学判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主板 USB 口 ①</td>
+<td><strong><code>0.543V</code></strong>（表显 <code>543</code>）</td>
+<td>正常 PN 结对地压降，无对地短路</td>
+</tr>
+<tr>
+<td>主板 USB 口 ②</td>
+<td><strong><code>0.573V</code></strong>（表显 <code>573</code>）</td>
+<td>正常 PN 结对地压降，无对地短路（两口相差 30mV 属 <code>US1</code> 与 <code>UT4</code> 芯片工艺差异）</td>
+</tr>
+<tr>
+<td>右侧副板 <code>JUSB3</code></td>
+<td><strong><code>~0.000V</code></strong>（直接蜂鸣）</td>
+<td>存在严重对地硬短路，与 <code>U10</code> 炸毁完全对应</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-物理隔离验证拆掉副板主板失效-usb-口瞬间恢复">7.2 物理隔离验证：拆掉副板，主板失效 USB 口瞬间恢复</h3>
+<p>主板双口对地压降都落在健康的 <code>0.54–0.58V</code> 区间，说明主板侧至少没有芯片被打穿成对地死短。这就把怀疑重心直接推向了原理图里那根<strong>公共使能线 <code>EC_USB_EN</code></strong>：</p>
+<ul>
+<li>如果副板炸毁的 <code>U10</code> 内部烧穿时，把 Pin 4（<code>EN</code>）和 Pin 2（<code>GND</code>）碳化短在了一起（或碳化 PCB 漏电把 <code>EN</code> 电平拉低到高有效门槛之下），那即使主板 <code>UT4</code> 完好无损，只要副板排线 <code>JIO1</code> 还插在主板上，<code>UT4</code> 的使能脚就会被死死摁在低电平上，导致对应的主板 <code>JUSB2</code> 完全没有 <code>5V</code> 输出；</li>
+<li>与此同时，主板另一个使用独立供电控制芯片 <code>US1</code> 的 <code>JUSB1</code> 不受 <code>EC_USB_EN</code> 拖累，依然能正常使用。</li>
+</ul>
+<p>验证方法最简单也零风险：<strong>彻底断电后，把右侧 <code>455PT9B0L01</code> 副板的宽排线（<code>JIO2</code>）和独立供电/控制排线（<code>JIO1</code>）全部拔掉，完全拆离副板再开机复测主板两个 USB 口。</strong></p>
+<p>实测结果直接一锤定音：<strong>拆掉烧毁副板重新上电后，主板之前不能用的那个 USB 口立刻恢复正常。</strong></p>
+<p>客观地说，这里存在两种并行的技术解释——要么就是副板 <code>U10</code> 碳化确实拉低了公共 <code>EC_USB_EN</code>，要么是主板 <code>UT4</code> 或 EC 在上次插故障 CH340 时进入了保护锁存状态、借彻底断电拆电池完成了硬件复位。但不论主因偏向哪一头，核心工程结论已经完全落袋：<strong>主板侧的 <code>UT4</code>、<code>US1</code>、<code>UT11/12</code> 以及 CPU 内部 USB 控制器全部安然无恙，不需要动主板上一颗元件。</strong></p>
+<h3 id="73-烧毁副板-455pt9b0l01-的后续维修边界">7.3 烧毁副板 <code>455PT9B0L01</code> 的后续维修边界</h3>
+<p>至于拆下来的这块副板，如果后续想修好装回去用（恢复右侧 USB、千兆网口 <code>JRJ45</code> 与 3.5mm 音频口），有两个明确的操作底线：</p>
+<ol>
+<li><strong>先风枪拆 <code>U10</code> 再清碳化层，绝对不能直接飞锡短接 <code>IN</code> 与 <code>OUT</code></strong>
+碳化后的环氧树脂玻璃纤维本身会变成导电电阻（几十欧到几百欧不等）。拆掉 <code>U10</code> 残骸后，必须用刀片和洗板水把发黑碳化的阻焊层与树脂刮清理净，直到露出干净基材，再用万用表分别测 Pin 5（<code>IN</code>）、Pin 1（<code>OUT</code>）、Pin 4（<code>EN</code>）对 Pin 2（<code>GND</code>）的阻值。
+<ul>
+<li>如果拆完清净后 <code>0Ω</code> 短路消失、三脚对地恢复正常阻值，焊一颗新的 <strong><code>SY6288C20AAC</code></strong>（SOT23-5，几毛到一两块钱）即可原地复活；</li>
+<li>如果拆掉芯片后依然漏电或碳化已经烧穿到副板内层铜箔，<strong>直接买一块同版号二手拆机副板替换</strong>比硬修安全得多。</li>
+</ul>
+</li>
+<li><strong>切忌短接 <code>U10</code> 的 Pin 5 与 Pin 1 直通 5V</strong>：虽然短接后副板 USB 也能出 5V，但一旦以后该口再插上短路外设，没有限流开关阻挡，故障电流会直接灌回主板 <code>+5VALW2</code> 供电电感与主 5V Buck 芯片，把几十块钱的副板事故升级成修主板的大事故。</li>
+</ol>
+<hr>
+<h2 id="八每次彻底断电拆机的固定附赠坑bios-复位与-intel-vmd-0x7b">八、每次彻底断电拆机的固定附赠坑：BIOS 复位与 Intel VMD 0x7B</h2>
+<p>前后这两轮拆机——不管是 Log 1 换 DC 座，还是这次拔电池拆副板——只要把主电池排线彻底断开并放完电，装回去第一次开机都很容易撞见下面这个黑屏/蓝屏画面：<code>INACCESSIBLE_BOOT_DEVICE (0x7B)</code>。</p>
+<figure>
+  <a href="/article-assets/acer-nitro-an515-58-repair-log-2/09-vmd-bsod-0x7b.jpg" target="_blank" rel="noopener"><img src="/article-assets/acer-nitro-an515-58-repair-log-2/09-vmd-bsod-0x7b.jpg" alt="Acer Nitro 5 拆电重装后开机报错 INACCESSIBLE_BOOT_DEVICE (0x7B) 实拍" width="1000" height="1332" loading="lazy" /></a>
+  <figcaption>图 9：彻底断电池后 CMOS 复位引发的 INACCESSIBLE_BOOT_DEVICE (0x7B)。在硬件排障视角下，能进到这个画面反而是一条好消息——证明主板核心硬件已全部通过 POST 自检并成功拉起 Windows 内核。</figcaption>
+</figure>
+<p>把这件事单独列一小节记下来，主要是为了以后（或者给搜到这篇日志的同机型用户）省掉不必要的恐慌和弯路：</p>
+<ol>
+<li><strong>硬件排障上的正面分界意义</strong>：拆焊或烧毁副板后重装开机，如果卡黑屏无显示、风扇狂转不亮机，那是主板硬件没过 POST；但如果已经刷出 Windows 报错码 <code>INACCESSIBLE_BOOT_DEVICE (0x7B)</code>，说明 CPU、内存、主供电、显卡初始化、UEFI 引导与 NVMe 盘前期读取全过关了，纯粹是 Windows 内核接管存储控制器时，BIOS 里的 <strong>Intel VMD（Volume Management Device）</strong> 开关状态和装系统那会儿不一致，导致系统找不到匹配的存储驱动。</li>
+<li><strong>Nitro 5（AN515-58）隐藏开关的准确入口（容易按错页面）</strong>：
+很多教程笼统地写“进 BIOS 的 Advanced 里找高级选项”，但在 AN515-58 的 Insyde BIOS 上，<strong>VMD 开关并不在 Advanced 页，而是藏在 <code>Main</code>（主菜单）页</strong>：
+<ul>
+<li>开机连续按 <code>F2</code> 进入 BIOS；</li>
+<li>停留在 <strong><code>Main</code></strong> 页面；</li>
+<li>按组合键 <strong><code>Ctrl + S</code></strong>，页面下方会立刻浮现隐藏的 <strong><code>VMD Controller</code></strong> 选项；</li>
+<li>切换回原系统安装时的状态（出厂预装 Windows 一般为 <code>Enabled</code>，若自己装双系统或装 Linux 时关过则改 <code>Disabled</code>），按 <code>F10</code> 保存重启即可直接进桌面。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="九沉淀一套可复用的笔记本板级排障-sop-与底线清单">九、沉淀一套可复用的笔记本板级排障 SOP 与底线清单</h2>
+<p>把这两轮踩过的坑和验证有效的步骤抽象出来，其实可以压成一套清晰的六步排障决策流。碰到类似的外设烧口、多口联动失效或充电断续问题，照着这个顺序走，能把“越修越坏”的概率压到最低。</p>
+<div data-nitro-lab="triage-flow">
+  <noscript>
+    <p>六步板级排障 SOP：Step 01 断电测各 USB VBUS 二极管压降（主板 0.543V/0.573V vs 副板 0Ω）→ Step 02 拔离副板 JIO1/JIO2 隔离验证公共 EC_USB_EN → Step 03 若未恢复再带电测 VBUS 5V 区分供电开关与数据链路 → Step 04 副板先拆 U10 清碳化层再测三脚阻值，严禁短接直通 → Step 05 断电测 DC 飞线对地阻值 + 插空 DC 头甄别补断线或接地，并做高温胶带加固 → Step 06 遇 0x7B 进 BIOS Main 页按 Ctrl+S 恢复 VMD。</p>
+  </noscript>
+</div>
+<p>最后把这两轮亲身交完学费换来的几条硬件操作红线记在文末，作为以后开盖动烙铁、接实验外设前的硬检查项：</p>
+<h3 id="1-拆焊大铜皮连接器的工具底线">1. 拆焊大铜皮连接器的工具底线</h3>
+<ul>
+<li>凡是直接焊在主板大面积电源层或地平面上的接口（DC 座、Type-C、网口、大电感），<strong>10 元普通电烙铁绝对不要碰</strong>。热容量不够的后果不是“拆不下来”那么简单，而是长时间干烤把周边热容量最小的细信号过孔（比如本机紧贴地槽的 <code>ADAPDET</code> 小孔）提前烤脱胶、烤碳化，埋下几周后才爆发的热断路暗伤。</li>
+<li>正确姿势只有一种：大功率控温焊台 + 大马蹄/刀头 + 充足助焊剂 + 先加 <code>63/37</code> 低温有铅锡把原厂无铅锡熔点拉下来，确认每一个孔的焊锡都彻底液化后再垂直平稳取件，绝不硬撬。</li>
+</ul>
+<h3 id="2-对热机-20-分钟后规律性故障的排查敏感度">2. 对“热机 20 分钟后规律性故障”的排查敏感度</h3>
+<ul>
+<li>以后再遇到“冷机正常、高负载跑 15–30 分钟突然掉电/断联、凉下来又好、补焊周边又短暂好一天”的现象，不要先入为主只盯着表面焊点光泽，要优先怀疑<strong>多层板 PTH 通孔孔壁微裂纹</strong>或<strong>BGA/贴片焊点受 FR-4 Z 轴热膨胀拉断</strong>。这类故障在冷态测通断往往会给出骗人的“正常”读数，必须在热机失效瞬间抓关键控制脚电平（例如 <code>BQ24800</code> 的 <code>ACDET</code> 和 <code>ADAPDET</code>）。</li>
+</ul>
+<h3 id="3-自制串口调试外设的上电隔离规范">3. 自制串口/调试外设的上电隔离规范</h3>
+<ul>
+<li><strong>严禁裸铜线直接塞进电脑原生 USB 母座</strong>。焊一个几毛钱的 USB-A 公头转接板或者剪一根废旧数据线做好热缩管绝缘，花三分钟省下换副板甚至修主板的麻烦。</li>
+<li><strong>插电脑前必测阻值，且绝不把半导体低阻按纯电阻估算</strong>：任何 5V 调试模块在通电前用万用表过一遍 <code>VCC–GND</code> 与 <code>VCC–D+/D-</code>；只要 <code>VCC–GND</code> 出现几欧到几十欧的异常低阻（比如本案中 <code>10Ω</code>），一律按已击穿短路件直接淘汰，绝不抱着“5V/10Ω 才 0.5A”的侥幸心理往第二台口上试插。</li>
+<li><strong>首次上电与原生口隔离</strong>：自己飞线、改板或者刚焊完芯片的外设，第一次试电一律接<strong>手机 5V 充电头 + USB 电流表</strong>，确认空载电流落在合理范围（CH340 应在 <code>12–30mA</code> 左右）再上电脑；调试高频易出错的场景，中间挂一只几十块钱带独立供电开关的廉价 USB Hub 当炮灰。</li>
+</ul>
+<h3 id="4-板级排障原则先测量隔离后动刀换件">4. 板级排障原则：先测量隔离，后动刀换件</h3>
+<ul>
+<li>这次主板 USB 失灵如果凭感觉先去吹 <code>UT11 / UT12</code> 或者拆 <code>UT4</code>，很可能把本来完全健康的主板吹出二次损伤。坚持“断电先测对地压降 → 查原理图找公共使能与供电边界 → 物理断开可疑子板做隔离验证”这三步，往往不用动主板一颗元件就能把问题锁定在最小故障域里。</li>
+</ul>
+<p>目前这台 AN515-58 的主板已经全部恢复正常：双主板 USB 可用、系统经 VMD 恢复正常引导、DC 充电经跨板 <code>ADAPDET</code> 飞线稳定工作。接下来要收尾的只有两件低风险杂活——给主板背面那根跨越散热背板的漆包线补贴耐高温聚酰亚胺绝缘胶带，以及空下来给拆掉的 <code>455PT9B0L01</code> 副板吹掉 <code>U10</code> 清理碳化层，测完再决定换一颗 <code>SY6288C20AAC</code> 还是直接换块拆机副板。</p>
+</div><aside class="toc" aria-label="Table of contents" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>ON THIS PAGE</strong><a class="depth-2" href="#一两轮故障全景与器件清单" data-toc-slug="一两轮故障全景与器件清单" data-astro-cid-7natcuz3>一、两轮故障全景与器件清单</a><a class="depth-2" href="#二整机空间布局与双轨供电拓扑为什么一根线要跨十几厘米" data-toc-slug="二整机空间布局与双轨供电拓扑为什么一根线要跨十几厘米" data-astro-cid-7natcuz3>二、整机空间布局与双轨供电拓扑：为什么一根线要跨十几厘米</a><a class="depth-2" href="#三dc-充电断续复盘pjp101-机械检测开关与初次拆焊的物理伤口" data-toc-slug="三dc-充电断续复盘pjp101-机械检测开关与初次拆焊的物理伤口" data-astro-cid-7natcuz3>三、DC 充电断续复盘：PJP101 机械检测开关与初次拆焊的物理伤口</a><a class="depth-3" href="#31-这颗-dc-母座内部到底有什么检测装置" data-toc-slug="31-这颗-dc-母座内部到底有什么检测装置" data-astro-cid-7natcuz3>3.1 这颗 DC 母座内部到底有什么检测装置？</a><a class="depth-3" href="#32-第一次自己拆焊到底把-pcb-哪里弄坏了" data-toc-slug="32-第一次自己拆焊到底把-pcb-哪里弄坏了" data-astro-cid-7natcuz3>3.2 第一次自己拆焊，到底把 PCB 哪里弄坏了？</a><a class="depth-3" href="#33-纠正-log-1-误判为什么20-分钟停充补焊暂好第一天正常随后恶化" data-toc-slug="33-纠正-log-1-误判为什么20-分钟停充补焊暂好第一天正常随后恶化" data-astro-cid-7natcuz3>3.3 纠正 Log 1 误判：为什么“20 分钟停充、补焊暂好、第一天正常随后恶化”？</a><a class="depth-2" href="#四送修后的极长跨板飞线是正规补断线还是偷懒接地" data-toc-slug="四送修后的极长跨板飞线是正规补断线还是偷懒接地" data-astro-cid-7natcuz3>四、送修后的“极长跨板飞线”：是正规补断线，还是偷懒接地？</a><a class="depth-2" href="#五ch340-裸铜线事故与副板-455pt9b0l01-现场勘察" data-toc-slug="五ch340-裸铜线事故与副板-455pt9b0l01-现场勘察" data-astro-cid-7natcuz3>五、CH340 裸铜线事故与副板 455PT9B0L01 现场勘察</a><a class="depth-3" href="#51-副板勘察与干扰项排除白色焊锡凸起是什么" data-toc-slug="51-副板勘察与干扰项排除白色焊锡凸起是什么" data-astro-cid-7natcuz3>5.1 副板勘察与干扰项排除（白色焊锡凸起是什么）</a><a class="depth-3" href="#52-锁定烧糊芯片-u10-的型号与引脚定义" data-toc-slug="52-锁定烧糊芯片-u10-的型号与引脚定义" data-astro-cid-7natcuz3>5.2 锁定烧糊芯片 U10 的型号与引脚定义</a><a class="depth-2" href="#六硬核物理拆解为什么断电-10ω能把带保护的-sy6288c20aac-烧成炭" data-toc-slug="六硬核物理拆解为什么断电-10ω能把带保护的-sy6288c20aac-烧成炭" data-astro-cid-7natcuz3>六、硬核物理拆解：为什么“断电 10Ω”能把带保护的 SY6288C20AAC 烧成炭？</a><a class="depth-3" href="#61-外设端为什么断电测出-10ω-绝不等于通电只有-05a" data-toc-slug="61-外设端为什么断电测出-10ω-绝不等于通电只有-05a" data-astro-cid-7natcuz3>6.1 外设端：为什么断电测出 10Ω 绝不等于通电只有 0.5A</a><a class="depth-3" href="#62-主机端按-sy6288c20aac-规格书硬算带保护为何仍碳化" data-toc-slug="62-主机端按-sy6288c20aac-规格书硬算带保护为何仍碳化" data-astro-cid-7natcuz3>6.2 主机端：按 SY6288C20AAC 规格书硬算“带保护为何仍碳化”</a><a class="depth-2" href="#七主板-usb-排障实测为什么拆掉副板后主板坏口直接复活" data-toc-slug="七主板-usb-排障实测为什么拆掉副板后主板坏口直接复活" data-astro-cid-7natcuz3>七、主板 USB 排障实测：为什么拆掉副板后，主板坏口直接复活？</a><a class="depth-3" href="#71-万用表二极管挡实测找准-vbus避开表笔二次短路" data-toc-slug="71-万用表二极管挡实测找准-vbus避开表笔二次短路" data-astro-cid-7natcuz3>7.1 万用表二极管挡实测：找准 VBUS，避开表笔二次短路</a><a class="depth-3" href="#72-物理隔离验证拆掉副板主板失效-usb-口瞬间恢复" data-toc-slug="72-物理隔离验证拆掉副板主板失效-usb-口瞬间恢复" data-astro-cid-7natcuz3>7.2 物理隔离验证：拆掉副板，主板失效 USB 口瞬间恢复</a><a class="depth-3" href="#73-烧毁副板-455pt9b0l01-的后续维修边界" data-toc-slug="73-烧毁副板-455pt9b0l01-的后续维修边界" data-astro-cid-7natcuz3>7.3 烧毁副板 455PT9B0L01 的后续维修边界</a><a class="depth-2" href="#八每次彻底断电拆机的固定附赠坑bios-复位与-intel-vmd-0x7b" data-toc-slug="八每次彻底断电拆机的固定附赠坑bios-复位与-intel-vmd-0x7b" data-astro-cid-7natcuz3>八、每次彻底断电拆机的固定附赠坑：BIOS 复位与 Intel VMD 0x7B</a><a class="depth-2" href="#九沉淀一套可复用的笔记本板级排障-sop-与底线清单" data-toc-slug="九沉淀一套可复用的笔记本板级排障-sop-与底线清单" data-astro-cid-7natcuz3>九、沉淀一套可复用的笔记本板级排障 SOP 与底线清单</a><a class="depth-3" href="#1-拆焊大铜皮连接器的工具底线" data-toc-slug="1-拆焊大铜皮连接器的工具底线" data-astro-cid-7natcuz3>1. 拆焊大铜皮连接器的工具底线</a><a class="depth-3" href="#2-对热机-20-分钟后规律性故障的排查敏感度" data-toc-slug="2-对热机-20-分钟后规律性故障的排查敏感度" data-astro-cid-7natcuz3>2. 对“热机 20 分钟后规律性故障”的排查敏感度</a><a class="depth-3" href="#3-自制串口调试外设的上电隔离规范" data-toc-slug="3-自制串口调试外设的上电隔离规范" data-astro-cid-7natcuz3>3. 自制串口/调试外设的上电隔离规范</a><a class="depth-3" href="#4-板级排障原则先测量隔离后动刀换件" data-toc-slug="4-板级排障原则先测量隔离后动刀换件" data-astro-cid-7natcuz3>4. 板级排障原则：先测量隔离，后动刀换件</a></aside></div><nav class="article-nav" aria-label="Adjacent articles" data-astro-cid-7natcuz3><a class="prev" href="/archives/being-on-different-wavelengths-is-not-always-about-depth" data-astro-cid-7natcuz3><span data-astro-cid-7natcuz3>← Older</span><strong data-astro-cid-7natcuz3>“不同频”未必是深浅之分</strong></a><a class="next" href="/archives/compal-la-l978p-motherboard-architecture-teardown" data-astro-cid-7natcuz3><span data-astro-cid-7natcuz3>Newer →</span><strong data-astro-cid-7natcuz3>一块 8–10 层游戏本主板是怎么炼成的？——Acer Nitro 5（Compal LA-L978P）叠层结构、供电树、高速 USB 与全板芯片解剖</strong></a></nav></div></article><div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden data-astro-cid-7natcuz3><button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close image preview" data-astro-cid-7natcuz3>×</button><img id="lightbox-img" src="" alt="" data-astro-cid-7natcuz3><div class="lightbox-bar" data-astro-cid-7natcuz3><span id="lightbox-caption" data-astro-cid-7natcuz3></span><a id="lightbox-raw" href="" target="_blank" rel="noopener" data-astro-cid-7natcuz3>Open original ↗</a></div></div><script type="module" src="/_astro/NitroHardwareVisualLab.astro_astro_type_script_index_0_lang.C2iz5a0z.js"></script></main><footer><a class="footer-brand" href="/">eH Blog</a><div class="footer-links"><a href="/archives/">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a><a href="/rss.xml">RSS</a><a href="https://ehzsy.site">Home</a></div><span>© 2027 eH · Original author attribution retained</span></footer><button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button><script type="module">var e=document.documentElement;document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t;try{localStorage.setItem(`eh-blog-theme`,t)}catch{}});var t=document.querySelector(`#menu-toggle`),n=document.querySelector(`#mobile-nav`),r=()=>{!t||!n||(t.setAttribute(`aria-expanded`,`false`),n.hidden=!0)};t?.addEventListener(`click`,()=>{if(!n)return;let e=t.getAttribute(`aria-expanded`)===`true`;t.setAttribute(`aria-expanded`,String(!e)),n.hidden=e}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r()});var i=document.querySelector(`#back-to-top`);if(i){let e=()=>{i.hidden=window.scrollY<480};window.addEventListener(`scroll`,e,{passive:!0}),e(),i.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:`smooth`})})}</script></body></html><script type="module">var e=document.querySelector(`#reading-progress`),t=document.querySelector(`.prose`);if(e&&t){let n=()=>{let n=t.getBoundingClientRect(),r=Math.max(1,t.offsetHeight-window.innerHeight*.65),i=Math.min(r,Math.max(0,-n.top+80));e.style.width=`${i/r*100}%`};window.addEventListener(`scroll`,n,{passive:!0}),window.addEventListener(`resize`,n,{passive:!0}),n()}var n=[...document.querySelectorAll(`.toc a[data-toc-slug]`)];if(n.length>0){let e=new Map(n.map(e=>[e.dataset.tocSlug||``,e])),t=n.map(e=>document.getElementById(e.dataset.tocSlug||``)).filter(e=>!!e),r=t=>{n.forEach(e=>e.classList.toggle(`active`,e.dataset.tocSlug===t));let r=e.get(t);r&&r.scrollIntoView({block:`nearest`})};if(`IntersectionObserver`in window&&t.length>0){let e=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&r(t[0].target.id)},{rootMargin:`-88px 0px -70% 0px`,threshold:0});t.forEach(t=>e.observe(t)),r(t[0].id)}}document.querySelectorAll(`.prose pre`).forEach(e=>{if(e.parentElement?.classList.contains(`code-block-wrap`))return;let t=document.createElement(`div`);t.className=`code-block-wrap`,e.parentNode?.insertBefore(t,e),t.appendChild(e);let n=document.createElement(`div`);n.className=`code-toolbar`;let r=(e.dataset.language||``).trim().toLowerCase();if(r&&r!==`plaintext`&&r!==`text`){let e=document.createElement(`span`);e.className=`code-lang`,e.textContent=r,n.appendChild(e)}let i=document.createElement(`button`);i.type=`button`,i.className=`copy-code-btn`,i.textContent=`Copy`,i.addEventListener(`click`,async()=>{let t=e.querySelector(`code`)?.textContent??e.textContent??``;try{await navigator.clipboard.writeText(t),i.textContent=`Copied ✓`,i.classList.add(`copied`),window.setTimeout(()=>{i.textContent=`Copy`,i.classList.remove(`copied`)},1800)}catch{i.textContent=`Failed`}}),n.appendChild(i),t.appendChild(n)}),document.querySelectorAll(`.prose h2[id], .prose h3[id]`).forEach(e=>{if(e.querySelector(`.heading-anchor`))return;let t=document.createElement(`a`);t.className=`heading-anchor`,t.href=`#${e.id}`,t.setAttribute(`aria-label`,`Link to ${e.textContent?.trim()||`section`}`),t.textContent=`#`,e.appendChild(t)}),document.querySelectorAll(`.prose table`).forEach(e=>{if(e.parentElement?.classList.contains(`table-wrap`))return;let t=document.createElement(`div`);t.className=`table-wrap`,e.parentNode?.insertBefore(t,e),t.appendChild(e)});var r=document.querySelector(`#lightbox`),i=document.querySelector(`#lightbox-img`),a=document.querySelector(`#lightbox-caption`),o=document.querySelector(`#lightbox-raw`),s=document.querySelector(`#lightbox-close`),c=()=>{r&&(r.hidden=!0,document.body.style.overflow=``)};s?.addEventListener(`click`,c),r?.addEventListener(`click`,e=>{e.target===r&&c()}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r&&!r.hidden&&c()}),document.querySelectorAll(`.prose img`).forEach(e=>{e.hasAttribute(`loading`)||(e.loading=`lazy`),e.decoding=`async`;let t=()=>{if(e.nextElementSibling?.classList.contains(`image-unavailable`))return;let t=document.createElement(`span`);t.className=`image-unavailable`,t.textContent=e.alt?`Image unavailable: ${e.alt}`:`This image is temporarily unavailable.`,e.insertAdjacentElement(`afterend`,t),e.hidden=!0};e.complete&&e.naturalWidth===0?t():e.addEventListener(`error`,t,{once:!0});let n=t=>{if(!r||!i||!a||!o)return;let n=e.closest(`a`),s=n?.getAttribute(`href`)||e.currentSrc||e.src,c=/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(s)||s===e.src;n&&!c||(t.preventDefault(),i.src=c?s:e.src,i.alt=e.alt||``,a.textContent=e.closest(`figure`)?.querySelector(`figcaption`)?.textContent?.trim()||e.alt||``,o.href=i.src,r.hidden=!1,document.body.style.overflow=`hidden`)},s=e.closest(`a`);s?s.addEventListener(`click`,n):e.addEventListener(`click`,n)});</script>

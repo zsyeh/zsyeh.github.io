@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1018"/>
+      <stop offset="100%" stop-color="#121d2d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4285f4"/>
+      <stop offset="50%" stop-color="#34a853"/>
+      <stop offset="100%" stop-color="#fbbc04"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(138,180,248,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+
+  <rect x="64" y="48" width="144" height="4.5" rx="2.25" fill="url(#accent)"/>
+  <text x="64" y="84" fill="#8ab4f8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5" font-weight="600" letter-spacing="1.8">
+    HARDWARE ARCHITECTURE TEARDOWN · COMPAL IH50A LA-L978P REV 1A (CHUAN YI)
+  </text>
+
+  <text x="64" y="144" fill="#f1f3f4" font-family="'Noto Sans CJK SC', 'PingFang SC', sans-serif" font-size="37" font-weight="700">
+    一块 8–10 层游戏本主板是怎么炼成的？
+  </text>
+  <text x="64" y="186" fill="#9aa0a6" font-family="'Noto Sans CJK SC', 'PingFang SC', sans-serif" font-size="20">
+    LA-L978P 叠层剖面、HDI 盲埋孔、多相 VRM、10Gbps USB ReDriver 与全板实拍芯片解剖
+  </text>
+
+  <!-- Left Panel: 10-Layer HDI PCB Cross-Section -->
+  <g transform="translate(64, 224)">
+    <rect x="0" y="0" width="528" height="346" rx="14" fill="#141c28" stroke="rgba(138,180,248,0.38)" stroke-width="1.4"/>
+    <text x="22" y="32" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" letter-spacing="1">
+      10-LAYER HDI STACKUP · 2-N-2 MICROVIA + DUAL GND PLANES
+    </text>
+
+    <!-- 10 copper layers -->
+    <g font-family="ui-monospace, monospace" font-size="10.5">
+      <rect x="24" y="50" width="332" height="16" rx="3" fill="#2c4b7c" stroke="#8ab4f8"/><text x="370" y="62" fill="#e8f0fe">L1 · Top SMT / Fanout</text>
+      <rect x="24" y="74" width="332" height="16" rx="3" fill="#173a2c" stroke="#34a853"/><text x="370" y="86" fill="#81c995">L2 · GND1 Reference</text>
+      <rect x="24" y="98" width="332" height="16" rx="3" fill="#2b2742" stroke="#b388ff"/><text x="370" y="110" fill="#d7aefb">L3 · High-Speed Stripline</text>
+      <rect x="24" y="122" width="332" height="18" rx="3" fill="#3c2a17" stroke="#fbbc04"/><text x="370" y="135" fill="#fdd663">L4 · PWR1 (+19VB/+5V)</text>
+      <rect x="24" y="148" width="332" height="16" rx="3" fill="#173a2c" stroke="#34a853"/><text x="370" y="160" fill="#81c995">L5 · GND2 Shield</text>
+      <rect x="24" y="172" width="332" height="16" rx="3" fill="#213148" stroke="#64b5f6"/><text x="370" y="184" fill="#aecbfa">L6 · Control (ADAPDET)</text>
+      <rect x="24" y="196" width="332" height="18" rx="3" fill="#421f22" stroke="#ea4335"/><text x="370" y="209" fill="#f28b82">L7 · PWR2 (CPU/GPU 100A)</text>
+      <rect x="24" y="222" width="332" height="16" rx="3" fill="#2b2742" stroke="#b388ff"/><text x="370" y="234" fill="#d7aefb">L8 · High-Speed Sig3</text>
+      <rect x="24" y="246" width="332" height="16" rx="3" fill="#173a2c" stroke="#34a853"/><text x="370" y="258" fill="#81c995">L9 · GND3 Reference</text>
+      <rect x="24" y="270" width="332" height="16" rx="3" fill="#2c4b7c" stroke="#8ab4f8"/><text x="370" y="282" fill="#e8f0fe">L10 · Bottom (UT11/MLCC)</text>
+    </g>
+
+    <!-- Via overlays: Microvia (L1-L2), Buried (L2-L9), PTH (L1-L10) -->
+    <rect x="74" y="50" width="8" height="40" rx="2" fill="#fdd663" stroke="#fff" stroke-width="0.9"/>
+    <rect x="148" y="74" width="10" height="188" rx="2" fill="#d7aefb" stroke="#fff" stroke-width="0.9"/>
+    <rect x="254" y="50" width="12" height="236" rx="2" fill="#81c995" stroke="#fff" stroke-width="1"/>
+
+    <rect x="24" y="300" width="480" height="30" rx="8" fill="rgba(138,180,248,0.12)"/>
+    <text x="264" y="320" text-anchor="middle" fill="#aecbfa" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">
+      盲孔 Microvia (0.1mm) · 埋孔 Buried Via · 全通孔 PTH (接地/插件)
+    </text>
+  </g>
+
+  <!-- Right Panel: 10Gbps USB 3.2 Gen 2 & Silicon Highlights -->
+  <g transform="translate(614, 224)">
+    <rect x="0" y="0" width="522" height="346" rx="14" fill="#141c28" stroke="rgba(52,168,83,0.42)" stroke-width="1.4"/>
+    <text x="22" y="32" fill="#81c995" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700" letter-spacing="1">
+      10GBPS USB 3.2 GEN 2 · UT11/UT12 REDRIVER &amp; BOARD SILICON
+    </text>
+
+    <!-- Diff pair diagram -->
+    <rect x="22" y="50" width="478" height="122" rx="10" fill="#0f1520" stroke="rgba(129,201,149,0.28)"/>
+    <text x="38" y="72" fill="#81c995" font-family="ui-monospace, monospace" font-size="11" font-weight="700">90Ω DIFF PAIR + 0201 AC CAP + STITCHING GND VIAS + ESD (&lt;0.5pF)</text>
+
+    <!-- Differential lines -->
+    <path d="M 38 102 L 122 102" stroke="#8ab4f8" stroke-width="2.2"/>
+    <path d="M 38 116 L 122 116" stroke="#8ab4f8" stroke-width="2.2"/>
+    <!-- 0201 AC caps -->
+    <rect x="122" y="96" width="18" height="10" rx="2" fill="#c77d3e" stroke="#fdd663" stroke-width="1"/>
+    <rect x="122" y="110" width="18" height="10" rx="2" fill="#c77d3e" stroke="#fdd663" stroke-width="1"/>
+    <text x="131" y="138" text-anchor="middle" fill="#fdd663" font-family="ui-monospace, monospace" font-size="9.5">0201 AC</text>
+
+    <path d="M 140 102 L 194 102" stroke="#8ab4f8" stroke-width="2.2"/>
+    <path d="M 140 116 L 194 116" stroke="#8ab4f8" stroke-width="2.2"/>
+
+    <!-- ReDriver IC -->
+    <rect x="194" y="84" width="112" height="50" rx="8" fill="#1d2c42" stroke="#4285f4" stroke-width="1.6"/>
+    <text x="250" y="106" text-anchor="middle" fill="#f1f3f4" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">UT11 / UT12</text>
+    <text x="250" y="123" text-anchor="middle" fill="#8ab4f8" font-family="ui-monospace, monospace" font-size="9.5">1002 · CTLE EQ</text>
+
+    <!-- Output diff pair + vias + ESD -->
+    <path d="M 306 102 L 378 102" stroke="#81c995" stroke-width="2.2"/>
+    <path d="M 306 116 L 378 116" stroke="#81c995" stroke-width="2.2"/>
+    <circle cx="342" cy="91" r="4" fill="#34a853" stroke="#fff" stroke-width="1"/>
+    <circle cx="342" cy="127" r="4" fill="#34a853" stroke="#fff" stroke-width="1"/>
+    <text x="342" y="148" text-anchor="middle" fill="#81c995" font-family="ui-monospace, monospace" font-size="9">GND Via</text>
+
+    <rect x="378" y="90" width="44" height="38" rx="6" fill="#2c1d22" stroke="#ea4335" stroke-width="1.3"/>
+    <text x="400" y="113" text-anchor="middle" fill="#f28b82" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700">DT28</text>
+    <path d="M 422 109 L 444 109" stroke="#81c995" stroke-width="2"/>
+    <rect x="444" y="92" width="42" height="34" rx="5" fill="#172830" stroke="#81c995"/>
+    <text x="465" y="113" text-anchor="middle" fill="#e6f4ea" font-family="ui-monospace, monospace" font-size="9.5">USB</text>
+
+    <!-- Verified Silicon chips grid -->
+    <g font-family="ui-monospace, monospace" font-size="10.5">
+      <rect x="22" y="188" width="232" height="46" rx="8" fill="#101723" stroke="rgba(138,180,248,0.28)"/>
+      <text x="34" y="208" fill="#8ab4f8" font-weight="700">RT3624BE · IMVP9.1 PWM</text>
+      <text x="34" y="224" fill="#9aa0a6">CPU Core + AXG 多相数字供电</text>
+
+      <rect x="268" y="188" width="232" height="46" rx="8" fill="#101723" stroke="rgba(138,180,248,0.28)"/>
+      <text x="280" y="208" fill="#81c995" font-weight="700">Intel JHL8040R + RTS5452H</text>
+      <text x="280" y="224" fill="#9aa0a6">40Gbps 雷电4 Retimer &amp; PD</text>
+
+      <rect x="22" y="244" width="232" height="46" rx="8" fill="#101723" stroke="rgba(138,180,248,0.28)"/>
+      <text x="34" y="264" fill="#fdd663" font-weight="700">Parade PS8461E · uS5651A</text>
+      <text x="34" y="280" fill="#9aa0a6">独显直连 MUX &amp; GPU 电源遥测</text>
+
+      <rect x="268" y="244" width="232" height="46" rx="8" fill="#101723" stroke="rgba(138,180,248,0.28)"/>
+      <text x="280" y="264" fill="#f28b82" font-weight="700">ENE EC · ALC287 · BQ24800</text>
+      <text x="280" y="280" fill="#9aa0a6">上电时序 · 音频隔离岛 · 充放电</text>
+    </g>
+
+    <rect x="22" y="302" width="478" height="28" rx="8" fill="rgba(52,168,83,0.14)"/>
+    <text x="261" y="320" text-anchor="middle" fill="#81c995" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">
+      90Ω Diff Pair · CTLE Equalization · 3-Tier PDN Decoupling · Real Macros
+    </text>
+  </g>
+</svg>

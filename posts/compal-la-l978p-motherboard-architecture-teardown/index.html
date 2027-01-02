@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.1.3"><meta name="description" content="趁着上一轮维修把这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）正反双面拍了个遍，顺手把现代独显游戏本主板的底层架构完整拆解一遍：从 Chuan Yi 94V-0 制造印记与 8–10 层 HDI 叠层/盲埋孔结构，到 RT3624BE 多相供电、三级 PDN 退耦金字塔、UT11/UT12 10Gbps USB 3.2 高速 Layout、Intel JHL8040R 40Gbps 雷电 4、Parade PS8461E 独显直连 MUX、Realtek ALC287 音频隔离岛，再到 7 阶段上电时序。"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://blog.ehzsy.site/posts/compal-la-l978p-motherboard-architecture-teardown/"><link rel="alternate" type="application/rss+xml" title="eH Blog" href="/rss.xml"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"></noscript><meta property="og:title" content="一块 8–10 层游戏本主板是怎么炼成的？——Acer Nitro 5（Compal LA-L978P）叠层结构、供电树、高速 USB 与全板芯片解剖 · eH Blog"><meta property="og:description" content="趁着上一轮维修把这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）正反双面拍了个遍，顺手把现代独显游戏本主板的底层架构完整拆解一遍：从 Chuan Yi 94V-0 制造印记与 8–10 层 HDI 叠层/盲埋孔结构，到 RT3624BE 多相供电、三级 PDN 退耦金字塔、UT11/UT12 10Gbps USB 3.2 高速 Layout、Intel JHL8040R 40Gbps 雷电 4、Parade PS8461E 独显直连 MUX、Realtek ALC287 音频隔离岛，再到 7 阶段上电时序。"><meta property="og:type" content="article"><meta property="og:url" content="https://blog.ehzsy.site/posts/compal-la-l978p-motherboard-architecture-teardown/"><meta name="twitter:card" content="summary_large_image"><meta property="og:image" content="https://blog.ehzsy.site/article-assets/compal-la-l978p-motherboard-anatomy/cover.svg"><title>一块 8–10 层游戏本主板是怎么炼成的？——Acer Nitro 5（Compal LA-L978P）叠层结构、供电树、高速 USB 与全板芯片解剖 · eH Blog</title><script>
+      (() => {
+        try {
+          const param = new URLSearchParams(window.location.search).get('theme');
+          const saved = localStorage.getItem('eh-blog-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme =
+            param === 'dark' || param === 'light'
+              ? param
+              : saved === 'dark' || saved === 'light'
+                ? saved
+                : prefersDark
+                  ? 'dark'
+                  : 'light';
+          document.documentElement.dataset.theme = theme;
+        } catch (_) {}
+      })();
+    </script><link rel="stylesheet" href="/_astro/BaseLayout.HtbXgFzX.css"><link rel="stylesheet" href="/_astro/ArticlePage.eW3czSdV.css"></head><body><a class="skip-link" href="#main-content">Skip to content</a><header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="eH Blog home"><span class="brand-e">e</span><span class="brand-h">H</span> <b>Blog</b></a><nav class="primary-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/archives/" aria-current="page">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a></nav><div class="header-actions"><button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Switch light / dark theme"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button><a class="home-link" href="https://ehzsy.site" aria-label="Visit the eH home page">eH Home ↗</a><button id="menu-toggle" class="icon-btn mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon-menu" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="icon-close" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></div><nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><div class="mobile-nav-inner"><a href="/">Home</a><a href="/archives/" aria-current="page">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a><a class="mobile-nav-external" href="https://ehzsy.site">eH Home ↗</a></div></nav></header><main id="main-content"><div id="reading-progress" class="reading-progress" aria-hidden="true" data-astro-cid-7natcuz3></div><article class="article-shell mac-edge-article" data-astro-cid-7natcuz3><div class="article-frame" data-astro-cid-7natcuz3><header class="article-header" data-astro-cid-7natcuz3><div class="mac-dossier-banner" aria-label="主板硬件架构与实拍器件总览" data-astro-cid-7natcuz3><div class="mac-dossier-top" data-astro-cid-7natcuz3><span data-astro-cid-7natcuz3>LAPTOP MOTHERBOARD ANATOMY · 游戏本主板工程解剖</span><small data-astro-cid-7natcuz3>Compal IH50A LA-L978P Rev 1A · Chuan Yi 94V-0 · 2023-02-18 (2319-1)</small></div><div class="mac-dossier-kpis" data-astro-cid-7natcuz3><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>8–10L HDI</strong><span data-astro-cid-7natcuz3>对称叠层 · 盲埋孔 + 三重完整地层</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>10 Gbps</strong><span data-astro-cid-7natcuz3>UT11/UT12 (1002) · 90Ω + 0.3pF ESD</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>40 Gbps</strong><span data-astro-cid-7natcuz3>Intel JHL8040R 雷电4 Retimer + RTS5452H</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>8.1 Gbps</strong><span data-astro-cid-7natcuz3>Parade PS8461E 独显直连 DP MUX</span></div><div class="mac-dossier-kpi" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>IMVP9.1</strong><span data-astro-cid-7natcuz3>RT3624BE + uS5651A + 3级 PDN 退耦</span></div></div></div><div class="eyebrow" data-astro-cid-7natcuz3><time datetime="2026-12-28T17:40:00.000Z" data-astro-cid-7natcuz3>29 Dec 2026</time><span data-astro-cid-7natcuz3>BY eH</span><span data-astro-cid-7natcuz3>WRITTEN ON GITHUB</span><span class="read-time" data-astro-cid-7natcuz3>35 MIN READ</span></div><h1 data-astro-cid-7natcuz3>一块 8–10 层游戏本主板是怎么炼成的？——Acer Nitro 5（Compal LA-L978P）叠层结构、供电树、高速 USB 与全板芯片解剖</h1><p data-astro-cid-7natcuz3>趁着上一轮维修把这台 Acer Nitro 5（Compal IH50A LA-L978P Rev 1A）正反双面拍了个遍，顺手把现代独显游戏本主板的底层架构完整拆解一遍：从 Chuan Yi 94V-0 制造印记与 8–10 层 HDI 叠层/盲埋孔结构，到 RT3624BE 多相供电、三级 PDN 退耦金字塔、UT11/UT12 10Gbps USB 3.2 高速 Layout、Intel JHL8040R 40Gbps 雷电 4、Parade PS8461E 独显直连 MUX、Realtek ALC287 音频隔离岛，再到 7 阶段上电时序。</p><div class="chips" data-astro-cid-7natcuz3><a href="/categories/%E7%A1%AC%E4%BB%B6%E6%9E%B6%E6%9E%84/" data-astro-cid-7natcuz3>硬件架构</a><a href="/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/" data-astro-cid-7natcuz3>工程实践</a><a class="tag" href="/tags/%E4%B8%BB%E6%9D%BF%E8%A7%A3%E6%9E%90/" data-astro-cid-7natcuz3>#主板解析</a><a class="tag" href="/tags/PCB%E5%8F%A0%E5%B1%82/" data-astro-cid-7natcuz3>#PCB叠层</a><a class="tag" href="/tags/HDI/" data-astro-cid-7natcuz3>#HDI</a><a class="tag" href="/tags/%E9%AB%98%E9%80%9FUSB/" data-astro-cid-7natcuz3>#高速USB</a><a class="tag" href="/tags/LA-L978P/" data-astro-cid-7natcuz3>#LA-L978P</a><a class="tag" href="/tags/Acer%20Nitro%205/" data-astro-cid-7natcuz3>#Acer Nitro 5</a><a class="tag" href="/tags/RT3624BE/" data-astro-cid-7natcuz3>#RT3624BE</a><a class="tag" href="/tags/JHL8040R/" data-astro-cid-7natcuz3>#JHL8040R</a><a class="tag" href="/tags/PS8461E/" data-astro-cid-7natcuz3>#PS8461E</a><a class="tag" href="/tags/%E4%BF%A1%E5%8F%B7%E5%AE%8C%E6%95%B4%E6%80%A7/" data-astro-cid-7natcuz3>#信号完整性</a><a class="tag" href="/tags/VRM/" data-astro-cid-7natcuz3>#VRM</a></div></header><details class="mobile-toc" data-astro-cid-7natcuz3><summary data-astro-cid-7natcuz3>On this page (20)</summary><div class="mobile-toc-links" data-astro-cid-7natcuz3><a class="depth-2" href="#一先读主板上的制造身份证丝印里藏了哪些工艺情报" data-astro-cid-7natcuz3>一、先读主板上的“制造身份证”：丝印里藏了哪些工艺情报</a><a class="depth-2" href="#二一块笔记本主板究竟需要多少层叠层结构与-hdi-盲埋孔" data-astro-cid-7natcuz3>二、一块笔记本主板究竟需要多少层？叠层结构与 HDI 盲埋孔</a><a class="depth-3" href="#21-逼出-810-层的三道硬物理墙" data-astro-cid-7natcuz3>2.1 逼出 8–10 层的三道硬物理墙</a><a class="depth-3" href="#22-10-层对称叠层剖面与-hdi-盲埋孔浏览器" data-astro-cid-7natcuz3>2.2 10 层对称叠层剖面与 HDI 盲埋孔浏览器</a><a class="depth-2" href="#三全板实拍芯片图谱四大功能域是怎么在-t-形主板上落位的" data-astro-cid-7natcuz3>三、全板实拍芯片图谱：四大功能域是怎么在 T 形主板上落位的</a><a class="depth-2" href="#四百安培多相-vrm-与三级退耦金字塔把电源从-195v-驯服到-09v" data-astro-cid-7natcuz3>四、百安培多相 VRM 与三级退耦金字塔：把电源从 19.5V 驯服到 0.9V</a><a class="depth-3" href="#41-正面多相-cpu-vrmimvp91-主控与后置高速接口群" data-astro-cid-7natcuz3>4.1 正面：多相 CPU VRM、IMVP9.1 主控与后置高速接口群</a><a class="depth-3" href="#42-背面输入级与背板开窗塞满-0201-电容的秘密" data-astro-cid-7natcuz3>4.2 背面输入级与“背板开窗塞满 0201 电容”的秘密</a><a class="depth-3" href="#43-图-4-里那些成排的-4r7-小电阻以及螺丝孔旁密布斑点的金色铜皮是干嘛的" data-astro-cid-7natcuz3>4.3 图 4 里那些成排的 4R7 小电阻，以及螺丝孔旁密布斑点的金色铜皮是干嘛的？</a><a class="depth-2" href="#五高速-usb-的硬核说法拿着图-5-微距逐条拆解-10gbps-pcb-layout" data-astro-cid-7natcuz3>五、高速 USB 的硬核“说法”：拿着图 5 微距逐条拆解 10Gbps PCB Layout</a><a class="depth-3" href="#51-先纠正一个实板丝印细节芯片到底是谁为什么必须花钱加两颗" data-astro-cid-7natcuz3>5.1 先纠正一个实板丝印细节：芯片到底是谁，为什么必须花钱加两颗？</a><a class="depth-3" href="#52-图-5-微距里肉眼可见的-6-项高速-layout-硬规范" data-astro-cid-7natcuz3>5.2 图 5 微距里肉眼可见的 6 项高速 Layout 硬规范</a><a class="depth-2" href="#六比-10gbps-更狠的两条总线40gbps-雷电-4-retimer-与-81gbps-独显直连-mux" data-astro-cid-7natcuz3>六、比 10Gbps 更狠的两条总线：40Gbps 雷电 4 Retimer 与 8.1Gbps 独显直连 MUX</a><a class="depth-3" href="#61-ut2-intel-jhl8040r--ut15-realtek-rts5452hredriver-与-retimer-的代差" data-astro-cid-7natcuz3>6.1 UT2 (Intel JHL8040R) + UT15 (Realtek RTS5452H)：ReDriver 与 Retimer 的代差</a><a class="depth-3" href="#62-uv54-parade-ps8461e游戏本独显直连mux-switch的硬件实体" data-astro-cid-7natcuz3>6.2 UV54 (Parade PS8461E)：游戏本“独显直连（MUX Switch）”的硬件实体</a><a class="depth-2" href="#七混合信号共存术低噪模拟音频隔离岛与左翼-ec-控制中枢" data-astro-cid-7natcuz3>七、混合信号共存术：低噪模拟音频隔离岛与左翼 EC 控制中枢</a><a class="depth-3" href="#71-ua1-realtek-alc287如何在大电流邻居旁边守住音频底噪" data-astro-cid-7natcuz3>7.1 UA1 (Realtek ALC287)：如何在大电流邻居旁边守住音频底噪</a><a class="depth-3" href="#72-左翼中枢ene-ec-嵌入式控制器killer-1650i-与双-m2" data-astro-cid-7natcuz3>7.2 左翼中枢：ENE EC 嵌入式控制器、Killer 1650i 与双 M.2</a><a class="depth-2" href="#八把所有芯片串成活的系统7-阶段上电时序与-5-分钟读板法" data-astro-cid-7natcuz3>八、把所有芯片串成活的系统：7 阶段上电时序与 5 分钟读板法</a><a class="depth-3" href="#附拿到一块陌生笔记本主板5-分钟摸清架构的实战方法" data-astro-cid-7natcuz3>附：拿到一块陌生笔记本主板，5 分钟摸清架构的实战方法</a></div></details><div class="article-grid" data-astro-cid-7natcuz3><div class="prose" data-astro-cid-7natcuz3><p>上一篇维修记录（<a href="/archives/acer-nitro-an515-58-repair-log-2">Acer Nitro 5（AN515-58）板级维修复盘 Log 2</a>）把 DC 跨板飞线和副板 <code>U10</code> 烧毁这两起故障理顺之后，相册里顺带攒下了一整套这块主板正反双面的高清微距照片。平时我们修板子往往只盯着坏掉的那一颗芯片看，但把镜头拉远又拉近，把整块 <strong>Compal IH50A LA-L978P Rev 1A</strong>（2023 款 Acer Nitro 5 AN515-58）摊在桌面上逐区细读，它其实是一份极其标准的现代独显游戏本硬件工程样本。</p>
+<p>一块厚度只有 <code>1.2mm</code> 左右、巴掌大一点的蓝色电路板，要同时塞进 180W–230W 的直流输入、瞬态电流破百安培的 Intel 12 代标压 CPU 与 RTX 独立显卡、双通道 DDR5、双 PCIe Gen4 NVMe、40Gbps 雷电 4、10Gbps USB 3.2 Gen 2、8.1Gbps 独显直连 eDP 显示切换，以及对毫伏级噪声都极其敏感的模拟音频解码。这么多彼此冲突的物理需求（大电流发热、GHz 级高速信号、微伏级模拟音频、狭小风道空间）硬塞在同一块板子上还能相安无事，背后全靠极其克制且成熟的 PCB 叠层结构、阻抗控制、分区隔离和上电时序在兜底。</p>
+<p>这篇文章不再复述上一篇的维修过程，而是直接拿这台机器实拍的 7 组高清板面微距图当切片，把<strong>主板需要多少层、内部怎么叠层和打盲埋孔、高速 USB 周边那些密密麻麻的小元件到底有什么工程“说法”、全板拍清的十几颗核心芯片各自干什么活，以及从插电到亮屏的 7 阶段上电时序</strong>，从头到尾拆开讲清楚。</p>
+<div class="lab-shift-grid">
+  <div class="lab-shift-card before">
+    <span class="shift-eyebrow">肉眼直觉 · 容易看漏的底层约束</span>
+    <h4>只看表层走线，很难理解笔记本主板为什么这么贵、这么难修</h4>
+    <ul>
+      <li><strong>只看到表面几根细线</strong>：表层（L1 / L10）承载的其实不到整板互联的 30%，绝大多数高速差分总线与百安培大铜皮都埋在夹层里。</li>
+      <li><strong>把芯片旁小电阻电容当“装饰”</strong>：高速 USB 旁成对的 0201 电容、换层孔旁紧贴的几个小过孔、散热背板镂空窗里密布的芝麻电容，每一样都对应具体的 GHz 电磁或瞬态电流指标。</li>
+      <li><strong>以为同类芯片都一样</strong>：同样叫“信号增强”，USB-A 的 <code>1002</code> 是纯模拟均衡 ReDriver，而 Type-C 旁的 <code>Intel JHL8040R</code> 是自带晶振重构时钟的 40Gbps Retimer，架构完全是两代东西。</li>
+    </ul>
+  </div>
+  <div class="lab-shift-card after">
+    <span class="shift-eyebrow">工程解剖 · 按物理定律读懂整张板子</span>
+    <h4>顺着丝印、过孔、铜皮与器件分组，5 分钟就能看懂任何一块笔记本主板</h4>
+    <ul>
+      <li><strong>层数与工艺</strong>：典型 <strong>8–10 层 1-N-1 / 2-N-2 HDI</strong> 无卤素阻燃板（<code>Chuan Yi · CM-4 94V-0</code>），靠三层完整地平面和厚铜电源岛同时压住 EMI 与百安培压降。</li>
+      <li><strong>高速链路规范</strong>：10Gbps（基频 5GHz）USB 3.2 走严格 <code>90Ω</code> 差分、0201 隔直电容、伴生回流地过孔与 <code>&lt;0.5pF</code> 超低容 ESD；40Gbps 雷电 4 则直接上 <code>JHL8040R + RTS5452H</code> 组合。</li>
+      <li><strong>功率与信号协同</strong>：<code>RT3624BE</code> + <code>uS5651A</code> + 三级退耦压出 <code>1–2mΩ</code> 目标阻抗，<code>ENE EC</code> 按 7 阶段时序拉起全板，<code>ALC287</code> 缩在最远边角靠磁珠建独立模拟岛。</li>
+    </ul>
+  </div>
+</div>
+<hr>
+<h2 id="一先读主板上的制造身份证丝印里藏了哪些工艺情报">一、先读主板上的“制造身份证”：丝印里藏了哪些工艺情报</h2>
+<p>拿到一块陌生笔记本主板，先别急着找 CPU 和显卡，看一眼主板空白处的丝印标记区，就已经能摸出它一半的出身和工艺规格。下面这张实拍图来自这块 <code>LA-L978P</code> 的左翼背面，刚好把代工厂、板号、版本、环保板材、生产周期、测试工艺和散热风机规格全框在了一起。</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/01-pcb-id-and-fab-stamps.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/01-pcb-id-and-fab-stamps.jpg" alt="LA-L978P 主板背面制造印记标注图：IH50A LA-L978P Rev 1A、2023-02-18、VENDOR Chuan Yi、P&Q CM-4 94V-0 E162264、2319-1、Pb-free/HF、ICT 圆靶及 SUNON 12V 7.20W 风扇" width="1120" height="1493" loading="eager" fetchpriority="high" /></a>
+  <figcaption>图 1：主板左翼背面制造信息区与 SUNON 散热风机。仅凭这几行丝印就能确认主板由仁宝（Compal）设计、全一电子（Chuan Yi）代工裸板、采用无铅无卤素 UL 94V-0 阻燃板材，制造批次为 2023 年第 19 周。</figcaption>
+</figure>
+<p>把图 1 上每个符号拆开翻译成制造语言，几乎没有一句废话：</p>
+<table>
+<thead>
+<tr>
+<th>丝印原文</th>
+<th>工程含义</th>
+<th>背后的实际意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IH50A LA-L978P</code> / <code>Rev: 1A</code></td>
+<td>仁宝（Compal）主板平台代号与版号</td>
+<td><code>LA-</code> 开头是全球最大笔电 ODM 之一仁宝的经典主板编号体系（对应副板常用 <code>LS-</code> 开头），<code>Rev 1A</code> 为量产定型版；找原理图和点位图认准 <code>LA-L978P</code> 比认“暗影骑士·擎”准确十倍</td>
+</tr>
+<tr>
+<td><code>2023-02-18</code></td>
+<td>该版号 Gerber 工程图定稿日期</td>
+<td>并非出厂日期，而是 PCB 改版定版日期</td>
+</tr>
+<tr>
+<td><code>VENDOR: Chuan Yi</code></td>
+<td>裸板（Bare PCB）制造厂商</td>
+<td>全一电子（Chuan Yi），常见笔电主板多层板供应商之一；同一设计图 ODM 通常会发给 2–3 家 PCB 厂共线生产（如瀚宇博德 HannStar、健鼎 Tripod、全一 Chuan Yi 等）</td>
+</tr>
+<tr>
+<td><code>UL indicator: P&amp;Q CM-4 94V-0 E162264</code></td>
+<td>UL 安全认证与阻燃等级</td>
+<td><code>E162264</code> 是 PCB 厂在 UL 的档案编号；<code>94V-0</code> 是塑料与覆铜板最高级别垂直燃烧阻燃标准（离火 10 秒内自熄且不滴落引燃物）</td>
+</tr>
+<tr>
+<td><code>2319-1</code></td>
+<td>裸板生产周期（Date Code）</td>
+<td><code>23</code> 年第 <code>19</code> 周（约 2023 年 5 月初）生产，<code>-1</code> 常代表产线/拼板编号，与上面 <code>2023-02-18</code> 的定稿日期相差两个半月，时间链严丝合缝</td>
+</tr>
+<tr>
+<td><code>Pb</code> 带斜杠 + <code>HF</code></td>
+<td>无铅（Pb-free）+ 无卤素（Halogen-Free）</td>
+<td>符合 RoHS 环保法规，使用 SAC305 等高熔点无铅焊锡（熔点约 <code>217°C</code>，比传统 63/37 有铅锡的 <code>183°C</code> 高出 <code>34°C</code>）；同时无卤素 FR-4 树脂通常更脆、耐热冲击宽容度比老式含溴板材略窄，这也是低温烙铁长时间干烤更容易把焊盘烤脱胶的隐性材料背景</td>
+</tr>
+<tr>
+<td>白色大圆靶 + 密布小锡点</td>
+<td>工厂视觉定位靶与 ICT 测试阵</td>
+<td>大白圆及其上规则排布的微型开窗露锡点（以及板面散布的规则小锡珠）用于 SMT 贴片机光学对位、回流焊品质检验以及出厂 ICT（In-Circuit Test）弹簧针床自动化通断测试</td>
+</tr>
+<tr>
+<td><code>SUNON EG75091S1-C080-S9A (12V 7.20W)</code></td>
+<td>CPU/左侧离心散热风扇</td>
+<td>建准（SUNON）12V 高压离心扇，单扇额定 <code>7.20W</code>（0.6A）；而机身另一侧（GPU 侧，见 Log 2 整板背面照）装的是 <code>FCN 12V 1.0A</code>（<code>12W</code>）风扇——两只风扇合计接近 <strong><code>20W</code></strong> 风道功率，专门用来把双烤时上百瓦的热量强行吹出四向铜鳍片</td>
+</tr>
+</tbody>
+</table>
+<p>顺带注意一点：图 1 左侧还有 <code>LA-L97</code> 的家族标框，说明 <code>LA-L973P</code>、<code>LA-L974P</code>、<code>LA-L978P</code> 同属一套模具和供电主框架的衍生子版（按不同年份/显卡/雷电配置微调物料）。看懂了这一块，整个 Compal 同期游戏本家族的板子你都能举一反三。</p>
+<hr>
+<h2 id="二一块笔记本主板究竟需要多少层叠层结构与-hdi-盲埋孔">二、一块笔记本主板究竟需要多少层？叠层结构与 HDI 盲埋孔</h2>
+<p>回到最核心的问题：<strong>笔记本主板到底有几层铜皮？为什么不能像常见开发板一样做成 2 层或 4 层？</strong></p>
+<p>先给按定位划分的行业基准：</p>
+<ul>
+<li><strong>2–4 层板</strong>：Arduino、STM32、常规单片机与低速电源模块；信号频率多在百 MHz 以下，封装以 QFP/SOP 为主。</li>
+<li><strong>6–8 层板</strong>：入门级轻薄本、核显办公本（无独立显卡、无 GDDR6、高速通道较少），以标准 6 层或 8 层通孔/一阶 HDI 为主。</li>
+<li><strong>8–10 层 HDI 板</strong>：<strong>主流独显游戏本的标准答案</strong>（正是你手上这块 <code>LA-L978P</code> 所在的档位——标压 Intel 12 代 CPU + RTX 独显 + 4–6 颗 GDDR6 显存 + 双 DDR5 + 双 PCIe 4.0 M.2 + 40Gbps 雷电 4 + 双 10Gbps USB-A）。</li>
+<li><strong>10–12 层（甚至 Any-Layer 任意层 HDI）</strong>：极致压缩主板面积的旗舰轻薄本（如 MacBook Pro、高端 14 寸独显本）以及智能手机主板（手机主板常做到 10–14 层全任意层互联）。</li>
+</ul>
+<h3 id="21-逼出-810-层的三道硬物理墙">2.1 逼出 8–10 层的三道硬物理墙</h3>
+<p>很多人以为做多层板只是为了“把板子缩小”。其实就算把笔记本主板面积放大一倍，只要挂上现代标压 CPU 和独显，4 层或 6 层板在物理上依然布不通，原因来自三道绕不开的物理墙：</p>
+<ol>
+<li><strong>第一道墙：细间距 BGA 扇出极限（Pin Escape / Fanout）</strong>
+Intel 12 代移动标压处理器（FCBGA1744）底面有 <strong>1,744 颗焊球</strong>，独显 GPU（如 GA106 / AD107）动辄也有近千颗焊球，相邻焊球中心距（Pitch）缩小到 <code>0.5mm–0.65mm</code>。在 3–4 mil（约 <code>0.08–0.10mm</code>）常规量产线宽/线距下，每两个焊球缝隙之间最多只能挤出 1 根走线。这意味着最外层只能把 BGA 最外 1–2 圈焊球引出来；想把密密麻麻排在芯片中心区域、多达十几圈的信号与供电焊球全扇出到外部，数学上就必须至少拥有 4–5 层独立信号层配合微盲孔逐层向下展开。</li>
+<li><strong>第二道墙：GHz 高速总线的特征阻抗与回流参考平面</strong>
+这块板子上同时跑着四套严苛的 GHz 高速总线：
+<ul>
+<li><strong>Thunderbolt 4 / USB4</strong>：单通道 <code>20 Gbps</code>（双通道 <code>40 Gbps</code>），奈奎斯特基频 <strong><code>10 GHz</code></strong>，差分阻抗要求 <code>85Ω</code>；</li>
+<li><strong>PCIe Gen4 x4（双 M.2 NVMe + CPU 到 GPU x8）</strong>：单通道 <code>16 GT/s</code>，基频 <strong><code>8 GHz</code></strong>，差分阻抗 <code>85Ω</code>；</li>
+<li><strong>USB 3.2 Gen 2（左侧两口）</strong>：<code>10 Gbps</code>，基频 <strong><code>5 GHz</code></strong>，差分阻抗 <code>90Ω</code>；</li>
+<li><strong>DisplayPort 1.4 HBR3（独显直连 MUX <code>PS8461E</code>）</strong>：单通道 <code>8.1 Gbps</code>，基频 <strong><code>4.05 GHz</code></strong>，差分阻抗 <code>100Ω</code>（板级常配 <code>85–100Ω</code>）。
+只要信号进入 GHz 频段，导线就不再是普通导体，而是<strong>电磁波传输线</strong>。传输线的特征阻抗完全取决于线宽、介质厚度、介电常数以及正下方紧贴着的<strong>参考地平面（Reference Ground Plane）</strong>。为了保证每一层高速线都有紧邻且完整无割裂的参考地、同时避免上下两层高速线直接面对面串扰，一块 10 层板里通常要豪掷 <strong>整整 3 层（<code>L2 / L5 / L9</code>）专门铺成完整地平面</strong>。</li>
+</ul>
+</li>
+<li><strong>第三道墙：0.8V / 100A+ 大电流直流压降（IR Drop）与温升</strong>
+游戏本 CPU 和独显的核心电压已经压低到 <code>0.75V–1.25V</code>，但满载功率各自高达 <code>45W–115W</code>，折算电流是惊人的 <strong><code>60A–120A</code></strong>。按 <code>1oz</code>（<code>35µm</code> 厚）铜箔方块电阻约 <code>0.5mΩ/sq</code> 估算，如果走细线送 <code>100A</code> 电流，几厘米走线就能吃掉几百毫伏压降并直接把铜皮烧红。因此必须专门辟出内层大面积电源平面（<code>L4 PWR1</code>、<code>L7 PWR2</code>），在核心供电岛甚至加厚到 <code>2oz</code>（<code>70µm</code>）铜厚并多平面并联，才能把直流损耗压到几十毫伏以内。</li>
+</ol>
+<h3 id="22-10-层对称叠层剖面与-hdi-盲埋孔浏览器">2.2 10 层对称叠层剖面与 HDI 盲埋孔浏览器</h3>
+<p>主板并不是把十层铜随便糊在一起，制造上必须严格遵守<strong>对称叠层（Symmetric Stackup）</strong>原则——以板厚中线对称排布介质（Core 芯板与 Prepreg 半固化片）和铜厚。一旦上下不对称，板子过 <code>245°C</code> 无铅回流焊炉冷却时，上下热收缩应力不一致就会直接烤成弯香蕉，导致 CPU/GPU 大尺寸 BGA 焊球大面积假焊空焊。</p>
+<p>下面的交互式叠层剖面浏览器展示了典型 10 层游戏本主板的完整分层与三种过孔/电流路径。你可以直接点击 <code>L1–L10</code> 任意一层查看它的铜厚、参考平面和本机实拍对应，并切换右侧三种剖面模式观察不同过孔和电流是怎么在板厚方向穿梭的。</p>
+<div data-mb-lab="stackup-3d">
+  <noscript>
+    <p>10 层对称 HDI 叠层结构：L1 Top 贴装 → L2 GND1 参考地 → L3 Sig1 高速带状线 → L4 PWR1 主电源层(+19VB/+5V/+3V) → L5 GND2 中央屏蔽地 → L6 Sig2 控制信号层(ADAPDET/EC_USB_EN) → L7 PWR2 核心 2oz 大电流供电岛 → L8 Sig3 高速带状线 → L9 GND3 底层参考地 → L10 Bottom 背面贴装(UT11/UT12/MLCC 阵)。配合激光微盲孔(L1↔L2/L9↔L10)、内层埋孔(L2↔L9)与贯通机械通孔 PTH(L1↔L10)。</p>
+  </noscript>
+</div>
+<p>这里特别值得补一句关于 <strong>HDI（High Density Interconnect，高密度互联）过孔</strong> 与高速信号的关系：</p>
+<ul>
+<li><strong>为什么游戏本不能全用普通机械通孔（PTH）？</strong>
+普通机械钻头能钻的稳定孔径极限大约在 <code>0.2mm</code>（含焊环约 <code>0.45mm</code>），根本塞不进 <code>0.5mm</code> 球距的 BGA 焊球阵列之间。激光微盲孔（Laser Microvia）用紫外/CO₂ 激光逐层烧蚀半固化片，孔径可以做到 <strong><code>0.08–0.10mm</code></strong>，直接打在焊盘上（Via-in-Pad，盘中孔，电镀填平后直接贴 BGA 焊球），省出海量走线通道。</li>
+<li><strong>残桩效应（Via Stub）</strong>：如果一根 <code>10Gbps</code> 或 <code>40Gbps</code> 的信号线只需要从 <code>L10</code> 换层到 <code>L8</code>，但你打了一颗贯通 <code>L1–L10</code> 的全通孔，那么从 <code>L8</code> 一直伸到 <code>L1</code> 的那段多出来的空铜柱（<code>~0.9mm</code>）就像一根开路天线残桩。高频信号传到过孔时会顺着残桩冲上去再全反射回来，与主信号叠加形成严重的特定频点谐振陷波（Notch）。用盲孔或紧邻表层的换层结构，能把多余残桩长度砍到极短，保住高频眼图。</li>
+</ul>
+<hr>
+<h2 id="三全板实拍芯片图谱四大功能域是怎么在-t-形主板上落位的">三、全板实拍芯片图谱：四大功能域是怎么在 T 形主板上落位的</h2>
+<p>看完纵向 10 层结构，再看横向平面布局。</p>
+<p>趁着这次正反面高清微距全拍齐了，我把图 1 到图 7 上<strong>肉眼明确可读出丝印</strong>的核心芯片全部抄了下来，并按硬件手册逐一核对型号与功能。下面这棵交互式芯片子系统树把全板 11 组实拍芯片归入四个功能域，点开任意节点都能直接对照本机实拍丝印、工作原理与对应的 PCB 布局逻辑。</p>
+<div data-mb-lab="silicon-tree">
+  <noscript>
+    <p>LA-L978P 实拍芯片图谱：1) 供电与 VRM 域——PQB11–14(P21N03R/805N03) + R005(5mΩ)、PUZ01 Richtek RT3624BE(IMVP9.1 CPU PWM)、UV20 uPI uS5651A(GPU 电源遥测) + PCV136–430 电容排、远端 BQ24800 + PQB2/15(812N03) + PRB1(10mΩ)；2) 高速接口域——UT2 Intel JHL8040R(40Gbps 雷电4 Retimer + YT1)、UT15 Realtek RTS5452H(Type-C PD)、UT11/UT12(...1002 系 10Gbps USB ReDriver + DT28/D1)；3) 显示与音频域——UV54 Parade PS8461E(8.1Gbps DP 2:1 MUX/Retimer)、UA1 Realtek ALC287(音频 Codec + LA1–11 磁珠)；4) 控制与制造域——左翼 ENE EC、Killer 1650i(AX201 CNVi2)、Chuan Yi 94V-0 2319-1、SUNON 7.2W + FCN 12W 双离心扇。</p>
+  </noscript>
+</div>
+<p>从整板俯视的平面排布里，能总结出一条几乎通用于所有高性能游戏本主板的<strong>“热-电-噪”三维分区铁律</strong>：</p>
+<ol>
+<li><strong>热源居中、左右吹风</strong>：整机最烫的两块硅片（CPU 与 RTX GPU）并排压在主板正中央偏上，热管从两颗核心往左右两侧直接拉进两只大风压离心扇（左侧 <code>SUNON 7.2W</code>、右侧 <code>FCN 12W</code>）。</li>
+<li><strong>最高功率输入紧贴核心，绝不跨板送 12A</strong>：DC 口（<code>PJP101</code>）卡在双风扇正中间的后置凸起上，背面紧贴 <code>PQB11–14</code> 和 <code>R005</code>，<code>19.5V</code> 进来不到两厘米就灌入公共点大铜皮直喂 CPU/GPU VRM。</li>
+<li><strong>电池与充电主控压最前排</strong>：大电池（<code>AP21D8M</code>）为了配重只能放掌托下，所以 <code>BQ24800</code>、<code>PQB2/15</code>、<code>PRB1 (10mΩ)</code> 与 <code>PLB11</code> 全数贴在主板另一端靠近电池排线的位置，压缩开关充电功率环路。</li>
+<li><strong>超高速接口紧贴核心，长距离高速口必须配中继</strong>：40Gbps 的 Type-C 雷电 4（<code>JUSBC1</code>）死死贴在 CPU 右上方，再配 <code>Intel JHL8040R</code> 保驾；而跑去主板最左翼的普通双 USB-A 口距离 CPU 太远，只能额外掏钱焊上 <code>UT11 / UT12</code> 两颗 10Gbps ReDriver 救眼图。</li>
+<li><strong>怕干扰的模拟电路和全天候值班的 EC 退到最冷最安静的边缘</strong>：音频解码芯片 <code>Realtek ALC287</code> 被推到远离 CPU/GPU 开关电感的边角并圈出独立模拟地岛；全机值班大脑 <code>ENE EC</code> 则放在发热量最低的左翼，就近接键盘、状态灯和 USB 控制线。</li>
+</ol>
+<hr>
+<h2 id="四百安培多相-vrm-与三级退耦金字塔把电源从-195v-驯服到-09v">四、百安培多相 VRM 与三级退耦金字塔：把电源从 19.5V 驯服到 0.9V</h2>
+<p>如果把主板比作一座城市，供电网络（Power Delivery Network, PDN）就是整套水电站加高压电网。现代笔记本 CPU 和 GPU 对供电的要求有多苛刻？可以用一组直观的数字感受一下：</p>
+<ul>
+<li>当 CPU 或 GPU 从待机空载突然进入全核瞬时睿频（比如游戏场景切换或编译启动），芯片核心电流可以在<strong>几十纳秒到几微秒</strong>内从 <code>5A</code> 猛蹿到 <code>80A–100A</code>，电流变化率 <code>dI/dt</code> 轻松达到 <strong><code>50–100 A/µs</code></strong>；</li>
+<li>与此同时，核心电压 <code>V_CORE</code>（比如 <code>0.95V</code>）允许的瞬态电压跌落（Droop）通常只有 <strong><code>±3%～±5%</code></strong>（即几十毫伏）；</li>
+<li>这就导出一个极其严酷的供电网络目标阻抗公式：
+<ul>
+<li><code>Z<sub>target</sub> = ΔV / ΔI ≈ 0.05V / 50A = 1.0 mΩ</code>（1 毫欧！）</li>
+</ul>
+</li>
+<li>在从 <code>10kHz</code> 到 <code>几百 MHz</code> 跨越四五个数量级的频带内，把供电网络的等效阻抗全程死死按在 <strong>1–2 毫欧</strong>以下，单靠任何一种元件都做不到，必须动用<strong>前端隔离 + 多相数字 VRM + 三级频率接力退耦</strong>。</li>
+</ul>
+<h3 id="41-正面多相-cpu-vrmimvp91-主控与后置高速接口群">4.1 正面：多相 CPU VRM、IMVP9.1 主控与后置高速接口群</h3>
+<p>先看主板正面的后置核心区实拍（图 2，这是上一轮拆下 DC 座时拍下的 4K 正面原图，顺手把所有核心芯片都暴露无遗）：</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/03-rear-dc-typec-tb4-front.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/03-rear-dc-typec-tb4-front.jpg" alt="主板正面后置与 CPU VRM 区域标注图：Richtek RT3624BE IMVP9.1 控制器、多相 DrMOS 与合金电感列、Realtek RTS5452H Type-C PD、JUSBC1 与 Intel JHL8040R 雷电 4 Retimer" width="1360" height="1020" loading="lazy" /></a>
+  <figcaption>图 2：主板正面后置与 CPU 供电区。左侧是排成纵列的 CPU 多相合金电感、DrMOS 与 25V 固态电容；正上方 PUZ01 为 Richtek RT3624BE（IMVP9.1 双通道数字 PWM 主控）；右侧向下依次排布 Type-C PD 控制器 RTS5452H、JUSBC1 与 Intel JHL8040R 雷电 4 Retimer。</figcaption>
+</figure>
+<p>盯住图 2 左半边那一整列灰色大电感和紧挨着的黑方块 DrMOS，背后有三个关键设计：</p>
+<ul>
+<li><strong>主控 <code>PUZ01</code>（<code>Richtek RT3624BE</code>）</strong>：立锜的 Intel IMVP9.1 规范双通道数字 PWM 控制器，一条高速串行总线（<strong>SVID</strong>）直连 CPU 内部电源管理单元。CPU 需要多少毫伏电压、当前负载有多重，直接通过 SVID 发数字指令给 <code>RT3624BE</code>，芯片内部按 G-NAVP 拓扑毫秒/微秒级调压。</li>
+<li><strong>为什么非要做成多相并联（而不是做一大颗单相电感）？</strong>
+<ol>
+<li><strong>均摊热流密度</strong>：把 80A 拆成 4–6 相，每相只需承担 <code>15–20A</code>，发热分散在长长一条线上，热管和导热凝胶（图 2 上可以看到粉红色与灰色的原厂导热凝胶）更容易均匀吸走热量；</li>
+<li><strong>相位错开实现纹波自抵消</strong>：如果 4 相开关脉冲彼此错开 <code>90°</code>（<code>360°/4</code>），各相电感里的三角波电流脉动在公共输出节点叠加时会互相削峰填谷，输出电压纹波大幅缩水，等效开关频率翻 4 倍，动态响应速度跟着成倍加快；</li>
+<li><strong>轻载动态切相提效</strong>：看网页、码字时 CPU 功耗掉到 <code>5W</code>，<code>RT3624BE</code> 会自动关掉多余的相数、只留 1 相跑在脉冲跳跃（DCM/Diode Emulation）模式，大幅削减 MOSFET 栅极驱动损耗，直接拉长笔记本离电续航。</li>
+</ol>
+</li>
+<li><strong>输入端 25V 固态铝电解电容（图 2 中间标注 <code>68µF 25V</code> / <code>33µF 25V</code> 的银色圆柱）</strong>：给降压 VRM 的 <code>19.5V</code> 输入端做大电流脉冲缓冲，防止 DrMOS 高频开关斩波把剧烈的脉冲电流倒灌回 <code>+19VB</code> 公共点。</li>
+</ul>
+<h3 id="42-背面输入级与背板开窗塞满-0201-电容的秘密">4.2 背面输入级与“背板开窗塞满 0201 电容”的秘密</h3>
+<p>把主板翻到背面（图 3 和图 4），才能真正看懂这套百安培 PDN 网络下半场的精髓。</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/04-rear-input-mos-typec-back.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/04-rear-input-mos-typec-back.jpg" alt="主板背面输入 MOS 群、Type-C 防护与 CPU/GPU 散热背板镂空窗 MLCC 阵列标注图" width="1360" height="1020" loading="lazy" /></a>
+  <figcaption>图 3：主板背面后置输入与核心背面。左下方为背靠背输入隔离 MOS 群（PQB11–14: P21N03R / 805N03）与 R005（5mΩ）输入检流电阻；最醒目的是上方 CPU 背板（PCZ204）与右侧 GPU 散热背板中央镂空窗里密密麻麻焊在芯片正背后的 0201/0402 陶瓷电容阵。</figcaption>
+</figure>
+<p>先看图 3 左下角黄框里的输入功率级：</p>
+<ul>
+<li><strong><code>PQB11 / PQB13</code>（实拍丝印 <code>P21N03R / EOH3209</code>）</strong> 与 <strong><code>PQB12 / PQB14</code>（丝印 <code>805N03</code>）</strong>、<strong><code>PQ209 / PQ204</code>（丝印 <code>6403</code>）</strong>：为什么输入隔离管经常要两颗背靠背串联？因为单颗 N-MOSFET 内部天生带一只寄生的源极→漏极体二极管（Body Diode），单管只能挡住一个方向的电流；把两颗 MOS 源极对源极（或漏极对漏极）背靠背串联，两只体二极管方向相反，彻底关断时既能防适配器反接，又能防止电池电压倒灌回 DC 外部插座金属针。</li>
+<li><strong><code>PRB42</code> 旁的 <code>R005</code>（5 毫欧合金检流电阻）</strong>：全机输入总电流从这里流过，满载 <code>10A</code> 时两端只产生 <code>50mV</code> 压降（自身发热仅 <code>0.5W</code>），差分采样线送回远端 <code>BQ24800</code>。只要整机功耗逼近适配器额定上限（例如 180W 或 230W），<code>BQ24800</code> 立刻通过 <code>PROCHOT#</code> 通知 CPU/GPU 降频，或启动混合功率模式从电池临时借电补足尖峰。</li>
+</ul>
+<p>再看图 4（GPU 背面功率滤波特写）与图 3 金属散热背板中央的<strong>镂空窗</strong>：</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/05-gpu-vrm-backside-mlcc.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/05-gpu-vrm-backside-mlcc.jpg" alt="GPU 背面退耦电容布局标注图：外围 PCV136-430 整排 330uF 聚合物钽电容与 4R7 电阻列、右方金属散热背板镂空窗内贴芯 0201 MLCC 阵列" width="1360" height="1020" loading="lazy" /></a>
+  <figcaption>图 4：GPU 背面三级退耦实拍。左侧是紧邻 GPU 供电相排成一列的 330µF 聚合物钽电容（PCV136 / 137 / 139 / 430 / 429 / 163）与 4R7 电阻列；右侧则是在沉重的金属散热背板正中刻意开窗，在 GPU BGA 正背面塞满数十颗 0201/0402 超低电感 MLCC。</figcaption>
+</figure>
+<p>很多新手拆机都会纳闷：<strong>既然外围已经焊了 6 颗 <code>330µF</code>（加上 <code>PCV138</code> <code>560µF</code> 超过 <code>2500µF</code>！）的黑色大块头聚合物钽电容，为什么还要费老大劲把金属散热背板中间掏个洞，在 CPU 和 GPU 屁股正底下焊满几十颗只有零点几到几微法的芝麻大小 <code>0201</code> 陶瓷电容？</strong></p>
+<p>答案就藏在真实电容器的等效电路里：任何一颗物理电容都不是理想电容 <code>C</code>，它必然串联着寄生等效电阻 <strong><code>ESR</code></strong> 和寄生等效电感 <strong><code>ESL</code></strong>。随着频率 <code>f</code> 升高，容抗 <code>1/(2πfC)</code> 下降而感抗 <code>2πf·ESL</code> 线性攀升；一旦频率超过电容的<strong>自谐振频率（SRF）</strong> <code>f<sub>SRF</sub> = 1 / (2π√(ESL · C))</code>，这颗电容就会<strong>彻底变成一根电感</strong>，高频滤波能力归零。</p>
+<ul>
+<li><code>330µF</code> 聚合物钽电容体积大、引线框长，<code>ESL</code> 约 <code>1.5–3 nH</code>，它的主场在 <strong><code>10kHz–1MHz</code></strong>——负责在微秒级电流阶跃到来、VRM 开关电感还没反应过来时率先“开闸放水”；</li>
+<li>频率蹿升到 <strong><code>1MHz–80MHz</code></strong> 时，外围大钽电容已经呈感性失效了，此时必须靠 <code>0201 / 0402</code> 微型陶瓷电容（单颗 <code>ESL</code> 仅 <code>~0.3–0.5 nH</code>，几十颗并联后总 <code>ESL</code> 压到极低）接棒；</li>
+<li>更要命的是<strong>安装回路电感</strong>：1 厘米长的 PCB 走线大约就会带来 <code>5–8 nH</code> 的额外寄生电感，是 <code>0201</code> 电容自身电感的十几倍！如果把这些小电容放到散热背板外面绕路连过来，它们在几十 MHz 下立刻全废。所以工程师宁可牺牲金属背板完整性去开窗，也要把它们死死焊在 CPU/GPU 焊球的正背面，通过穿过 <code>1.2mm</code> 板厚的垂直过孔直通芯片引脚，把高频退耦环路压缩到毫米级。</li>
+</ul>
+<h3 id="43-图-4-里那些成排的-4r7-小电阻以及螺丝孔旁密布斑点的金色铜皮是干嘛的">4.3 图 4 里那些成排的 <code>4R7</code> 小电阻，以及螺丝孔旁密布斑点的金色铜皮是干嘛的？</h3>
+<p>把图 3、图 4、图 5 放大看，还能看到两处几乎每张笔记本文档都不会专门讲、但拆开任何一台游戏本都能见到的经典板级结构：</p>
+<ol>
+<li><strong>每一相供电旁都配一颗 <code>4R7</code>（<code>4.7Ω</code>）贴片电阻（图 4 左侧与图 3 左中）</strong>：
+多相同步降压的上下管（DrMOS）以 <code>300kHz–1MHz</code> 频率剧烈开关，开关节点（SW Node）的电压在 <code>0V</code> 与 <code>19.5V</code> 之间以纳秒级边沿来回跳变。由于 PCB 走线和封装引脚存在纳亨级寄生电感，过快的开通斜率会在开关瞬间激发出高达几十到上百 MHz 的高频振铃（Ringing），不仅会超压击穿 MOSFET，还是主板过不了 3C/FCC 电磁辐射测试的头号元凶。紧挨各相布置的 <code>4R7</code> 电阻通常串在自举电容（Bootstrap Cap）或 RC 吸收回路（Snubber）里，靠这区区 <code>4.7Ω</code> 阻尼精准放缓一点点上管开通斜率（<code>dV/dt</code>），以极小的开关损耗代价把高频振铃直接摁灭。</li>
+<li><strong>两种截然不同的螺丝孔：带点阵露铜的金色大焊盘 vs 刷满白油的绝缘圆环</strong>：
+<ul>
+<li>看图 3 DC 口和 Type-C 旁边那两块带着几十个密密麻麻小凹点的<strong>金色裸铜半圆区</strong>：这是<strong>机壳 EMI 接地压接焊盘（Chassis Ground Pad）</strong>。上面的小凹点全是打穿板厚、把表层和内部 <code>L2 / L5 / L9</code> 三层地平面死死缝合在一起的密集过孔（Via Stitching），拧上金属支架螺丝时一方面扛住反复拧紧的机械压力防压塌板材，另一方面将主板地平面与金属散热支架、机身屏蔽膜做超低阻抗多点压接，把整台机器兜成一座完整的法拉第屏蔽笼。</li>
+<li>反观图 5 <code>UT11/UT12</code> 旁边和图 6 <code>PQB22</code> 上方那几颗刷着厚厚一圈白色阻焊环的螺丝孔，它们刻意把周围铜皮拉远隔离，避免机壳结构件乱接地形成<strong>地环路（Ground Loop）</strong>，防止把大电流噪声顺着螺丝柱直接导进敏感的高速差分区或充电检测网络里。</li>
+</ul>
+</li>
+</ol>
+<p>下面这个交互式 PDN 阻抗曲线直观展示了三级电容怎么在 <code>10kHz → 500MHz+</code> 频域上接力把阻抗压平在 <code>1–2mΩ</code> 目标线以下。</p>
+<div data-mb-lab="decoupling-pyramid">
+  <noscript>
+    <p>三级 PDN 退耦频域接力：10kHz–1MHz 由正面固态电容与背面 PCV136–430 (330µF 聚合物钽电容) 承接；1MHz–80MHz 由散热背板镂空窗内直通 BGA 的几十颗 0201 MLCC 承接；80MHz–GHz+ 由芯片封装基板电容与硅片片上 MIM 电容就地吸收，叠加压出 1–2mΩ 平坦目标阻抗。</p>
+  </noscript>
+</div>
+<hr>
+<h2 id="五高速-usb-的硬核说法拿着图-5-微距逐条拆解-10gbps-pcb-layout">五、高速 USB 的硬核“说法”：拿着图 5 微距逐条拆解 10Gbps PCB Layout</h2>
+<p>你在上传这批照片时专门问了一句：<strong>“它这个高速 USB 有啥说法吗？”</strong></p>
+<p>你随手拍下的图 5（<code>UT11</code> / <code>UT12</code> 超微距），其实几乎把一本《高速数字 PCB 设计规范》里关于 <strong>USB 3.2 Gen 2（10Gbps）</strong> 的核心要点一次性全拍进了同一个取景框。我们直接对着照片，把这 6 个教科书级工程细节挨个点出来。</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/02-highspeed-usb-ut11-ut12-macro.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/02-highspeed-usb-ut11-ut12-macro.jpg" alt="UT11 与 UT12 10Gbps 高速 USB 中继区超微距标注图：展示 1002 系 ReDriver、0201 串联 AC 耦合电容、90 欧姆 45 度差分对、换层伴生回流地过孔、Pin-Strapping 电阻阵与入口低容 ESD DT28/D1" width="1120" height="1493" loading="lazy" /></a>
+  <figcaption>图 5：主板左翼背面 UT11 / UT12（10Gbps USB 3.2 Gen 2）区域超微距。画面里几乎囊括了 5GHz 高速差分链路的所有经典工程特征：ReDriver 均衡芯片、0201 隔直电容、90Ω 45° 差分对、换层伴生回流地过孔、底部增益配置电阻阵以及入口首站超低容 ESD。</figcaption>
+</figure>
+<h3 id="51-先纠正一个实板丝印细节芯片到底是谁为什么必须花钱加两颗">5.1 先纠正一个实板丝印细节：芯片到底是谁，为什么必须花钱加两颗？</h3>
+<p>之前没看到图 5 这么近的微距时，按公网 <code>LA-L978P</code> 原理图默认标注，这两颗位号 <code>UT11</code>、<code>UT12</code> 标的是创惟的 <code>GL9901VE</code>。但把你这张高清原图放大到像素级，上面那颗 <code>UT11</code> 的封装顶面激光丝印清晰可读 <strong><code>...1002</code> / <code>B22RE</code></strong>——这是量产产线常见的 PIN-to-PIN 二供替代物料（对应 Diodes/Pericom <strong><code>PI3EQX1002</code></strong> 或 TI <strong><code>TUSB1002</code></strong> 一类的单口 10Gbps USB 3.1/3.2 Gen 2 线性信号中继器 ReDriver）。</p>
+<p>为什么主板右侧副板或者距离 CPU 极近的接口往往不需要这颗芯片，而主板左侧这两个 USB-A 口却必须<strong>一口配一颗</strong>？</p>
+<ul>
+<li>原因很简单：<strong>走线距离太长，高频损耗吃穿了链路预算</strong>。从主板中上部的 Intel 12 代 CPU 扇出，穿过内存槽/无线网卡下方一直拉到主板最左翼边缘的两个 USB-A 母座，PCB 走线长度大约在 <strong>12–18 cm</strong>（约 5–7 英寸）。</li>
+<li>USB 3.2 Gen 2 标称速率 <strong>10 Gbps</strong>，其最高基频（奈奎斯特频率）高达 <strong>5 GHz</strong>（三次谐波更是冲到 15 GHz）。在常规中低损耗 FR-4 板材上，5 GHz 信号由于导体<strong>趋肤效应（Skin Effect）</strong>（电流只挤在铜皮表面不到 1 微米厚的薄层里流，电阻暴增）与环氧树脂的<strong>介质损耗（Dielectric Loss, Df）</strong>，每厘米衰减大约 <code>0.5–0.6 dB</code>；走上 15 厘米，还没出母座、还没算外接那根 1 米数据线的损耗，光主板本身就吃掉了 <strong><code>9–10 dB</code></strong> 以上（信号幅度直接缩水三分之二以上）。</li>
+<li><code>UT11</code> / <code>UT12</code> 这种线性 ReDriver 干的活叫 <strong>CTLE（Continuous-Time Linear Equalization，连续时间线性均衡）</strong>：它本质上是一个精密高频补偿放大器，专门针对高频分量（5GHz）多补 <code>6–12 dB</code> 增益，把被 FR-4 板材磨圆、拖尾（码间干扰 ISI）的波形重新拉回棱角分明、张开的眼图，再干净利落地送出 USB 母座（接收方向同理，把外设传回来的微弱波形均衡后再推给 CPU）。</li>
+</ul>
+<h3 id="52-图-5-微距里肉眼可见的-6-项高速-layout-硬规范">5.2 图 5 微距里肉眼可见的 6 项高速 Layout 硬规范</h3>
+<p>把目光从芯片本体移向周围的铜线和 0201 贴片，图 5 里的每一个像素都有工程出处：</p>
+<ol>
+<li><strong>紧贴引脚成对排布的 <code>0201</code> 串联 AC 耦合电容（图 5 <code>UT12</code> 左侧橙色标注）</strong>
+USB 3.x 高速通道有两组全双工差分对（发送 <code>SSTX+ / SSTX-</code>、接收 <code>SSRX+ / SSRX-</code>），发送端和接收端芯片各自的直流偏置电压（Common-Mode DC Bias）往往不一样，不能直流直连，必须各串一颗 <code>100nF</code>（或 <code>220nF</code>）的 AC 耦合隔直电容。
+这里刻意选用极小的 <strong><code>0201</code> 封装（0.6mm × 0.3mm）</strong>，甚至在很多主板设计里还会把焊盘正下方的 <code>L9</code> 参考地铜皮挖掉一小块（Ground Cutout），目的是把焊盘自身的寄生对地电容压到最低——因为如果换成大的 <code>0603</code> 电容，宽大焊盘在 <code>5 GHz</code> 下就像在 <code>90Ω</code> 均匀水管里突然接了一段粗水桶，会直接砸出阻抗跌落谷（例如掉到 <code>65Ω</code>）并引发剧烈信号反射。</li>
+<li><strong>严格等距并行、45° 折角的 <code>90Ω</code> 差分对走线（图 5 <code>UT12</code> 右下绿色标注）</strong>
+盯着 <code>UT12</code> 右下角拉出去的那两对极其工整的平行细铜线看：
+<ul>
+<li><strong>恒定线宽与间距</strong>：利用一对正负信号（<code>D+</code> 与 <code>D-</code> 互为反相）紧耦合传输，外部电磁干扰同时打在两根线上会被接收端减法器抵消，并靠严格线宽/间距/介质厚度把差分特征阻抗锁定在 <strong><code>90Ω ± 10%</code></strong>；</li>
+<li><strong>全程 45° 钝角拐弯</strong>：拒绝 90° 直角折弯（直角拐角处铜宽突增为 <code>1.414</code> 倍，局部容性增大引发微弱阻抗不连续，且在蚀刻工艺中更易产生酸蚀尖角）；</li>
+<li><strong>对内等长（Intra-Pair Skew）</strong>：<code>P</code> 和 <code>N</code> 两根线的物理长度差通常卡死在 <strong><code>5 mil</code>（~0.127mm）以内</strong>。一旦一长一短，反相波形到达终点时相位错开，原本完美抵消的差分信号就会有一部分变成对外猛烈辐射的共模噪声，同时直接把眼图宽度吃窄。</li>
+</ul>
+</li>
+<li><strong>差分对换层过孔旁“成对伴生”的回流地过孔（图 5 右侧绿色标注）</strong>
+这是图 5 里最见老牌 ODM 功底的细节！放大看 <code>UT12</code> 右侧两对差分线钻入内层的四个信号小孔——<strong>紧贴着每一对信号过孔外侧不到 1 毫米处，必定成对打着 2–4 个直接连向地平面的金属小过孔（Stitching Ground Vias）</strong>。
+为什么非打不可？低频直流电流沿电阻最小路径回流，但 <strong>5 GHz 高频信号的返回电流走的是电感最小路径</strong>——也就是像影子一样死死贴在信号线正下方的参考地平面铜皮里逆向流回源头。当信号线从 <code>L10</code> 打孔钻进 <code>L8</code> 或 <code>L3</code> 内层时，它的参考地平面也会跟着切换；如果换层点旁边没有紧挨着打地过孔把两层地平面短接起来，高频返回电流就只能被迫绕远路去找几厘米外最近的一颗地孔，瞬间形成一个巨大的电流环路（寄生电感骤增），直接表现为眼图剧烈振铃、串扰飙升和 EMI 测试超标。</li>
+<li><strong>芯片下方密集排布的 <code>0201</code> 电阻阵（图 5 <code>UT11</code> / <code>UT12</code> 底部紫色标注）</strong>
+注意看两颗 ReDriver 下方密密麻麻排着十几颗 <code>0201</code> 电阻（有的焊了、有的空着）。像 <code>PI3EQX1002</code> / <code>TUSB1002</code> 这类无 I2C 固件的硬件配置型 ReDriver，靠多颗外围引脚接 <strong>4 电平电阻配置（Pin-Strapping：接 <code>VDD</code>、悬空、经电阻下拉或直连 <code>GND</code>）</strong> 来硬编码设定每一路的 <strong>CTLE 均衡增益（比如 +3dB / +6dB / +9dB / +12dB）、输出电压摆幅（VOD）和直流平坦增益</strong>。主板打样进实验室拿示波器测 USB-IF 一致性眼图时，如果发现某一口过冲或衰减偏大，工程师不用改板子，直接挪几颗 0201 配置电阻就能把眼图调进合格模板。</li>
+<li><strong>入口第一站的“超低结电容”ESD 防静电阵（<code>DT28</code>、<code>D1</code>）与共模滤波位（<code>LT7</code>、<code>LT8</code>）</strong>
+看图 5 最左侧紧贴 USB-A 母座焊脚入口处，各放了一颗黑色多脚小器件 <strong><code>D1</code></strong> 与 <strong><code>DT28</code></strong>。它们必须死死卡在<strong>母座与 <code>UT11/UT12</code> 之间</strong>（绝不能绕在芯片后面），确保冬天手摸 U 盘瞬间打进来的 <code>±8kV</code> 接触静电 / <code>±15kV</code> 空气静电在到达脆弱的 <code>1002</code> 硅片之前就被泄放进大地。
+但给 <code>10 Gbps</code> 接口挑 ESD 管有一条极其苛刻的硬门槛：<strong>单线寄生结电容 <code>C_j</code> 必须压在 <code>0.3–0.5 pF</code> 以下</strong>！算一笔容抗账就懂了：如果误焊了一颗普通用于低速串口的 <code>3.5 pF</code> TVS 二极管，在 <code>5 GHz</code> 下的容抗跌到：
+<ul>
+<li><code>X<sub>C</sub> = 1 / (2π × 5×10<sup>9</sup> × 3.5×10<sup>-12</sup>) ≈ 9.1 Ω</code>
+在一条 <code>90Ω</code>（单端 <code>45Ω</code>）的传输线上并联一颗 <code>9.1Ω</code> 对地电阻，相当于<strong>直接把 10Gbps 高速信号对地短路</strong>，USB 3.x 当场彻底失联，只能被迫退回 <code>480Mbps</code> 的 USB 2.0 甚至连设备都认不出来。而旁边标着的 <code>LT7</code>、<code>LT8</code> 则是留给 USB 2.0 <code>D+/D-</code> 差分对的共模扼流圈/EMI 滤波位（用来扼杀通过数据线向外辐射的高频共模噪声）。</li>
+</ul>
+</li>
+<li><strong>周边铺铜净空与地过孔墙隔离</strong>
+再看整个图 5 的铜皮边缘：<code>UT11</code> 和 <code>UT12</code> 的高速差分线两侧都留出了明显的阻焊蓝油空隙，没有让同层大铜皮贴得太近（共面地铜皮离差分线太近会改变边缘电场分布、拉低特征阻抗），同时在金属螺丝孔与高速区之间用完整地环和过孔做了电磁隔离。</li>
+</ol>
+<p>下面这个交互式 10Gbps 信号完整性实验室按上述真实物理模型建模。你可以切换 4 个典型工况，或手动拖动走线长度、ReDriver 均衡增益、ESD 结电容与伴生回流地过孔开关，直接看右侧 <code>5 GHz</code> 眼图是怎么从清晰张开一步步被压死闭合的。</p>
+<div data-mb-lab="usb-si-lab">
+  <noscript>
+    <p>10Gbps USB 3.2 Gen 2 信号完整性结论：15cm FR-4 走线在 5GHz 基频下衰减约 10dB，裸跑直接令眼图闭合；加入 UT11/UT12 ReDriver 提供 +8dB CTLE 均衡并配合 0.3pF 超低容 ESD 与伴生回流地过孔后，净残损压回 ~2.1dB，眼图充分张开；若误用 3.5pF 普通防护管或换层漏打回流地过孔，5GHz 信号立刻严重失真退化。</p>
+  </noscript>
+</div>
+<hr>
+<h2 id="六比-10gbps-更狠的两条总线40gbps-雷电-4-retimer-与-81gbps-独显直连-mux">六、比 10Gbps 更狠的两条总线：40Gbps 雷电 4 Retimer 与 8.1Gbps 独显直连 MUX</h2>
+<p>如果说左侧 10Gbps USB 已经把 FR-4 模拟均衡用到了极致，那么在主板后置凸起和中央 GPU 旁边，你拍到的另外两颗芯片代表了现代游戏本主板更高一阶的高速信号处理能力。</p>
+<h3 id="61-ut2-intel-jhl8040r--ut15-realtek-rts5452hredriver-与-retimer-的代差">6.1 <code>UT2 (Intel JHL8040R)</code> + <code>UT15 (Realtek RTS5452H)</code>：ReDriver 与 Retimer 的代差</h3>
+<p>回头看图 2 最底端紧挨着 <code>JUSBC1</code> Type-C 口的那颗方形芯片 <strong><code>UT2</code></strong>，激光丝印清清楚楚写着 <strong><code>Intel / SZ485TU4 / JHL8040R</code></strong>，紧挨它右侧放着一颗金属盖小晶振 <strong><code>YT1</code></strong>。</p>
+<p><code>JHL8040R</code> 是 Intel 代号 <em>Burnside Bridge</em> 的 <strong>Thunderbolt 4 / USB4（40Gbps）Retimer（重定时器）</strong>，尺寸仅 <code>6×6mm</code>，典型功耗约 <code>0.75W</code>。顺手厘清硬件圈里经常被混为一谈的两个词——<strong>ReDriver（中继驱动器，如左侧的 <code>UT11/12</code>）</strong> 和 <strong>Retimer（重定时器，如这里的 <code>JHL8040R</code>）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>ReDriver（本板 <code>UT11 / UT12</code> · 10Gbps）</th>
+<th>Retimer（本板 <code>UT2 Intel JHL8040R</code> · 40Gbps）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心原理</td>
+<td><strong>纯模拟线性均衡（CTLE）</strong>，只按频段放大衰减的高频幅度</td>
+<td><strong>协议感知混合信号重构</strong>：内置 <strong>CDR（时钟数据恢复）</strong> + 本地晶振（<code>YT1</code>），先解码判别 0/1，再用干净时钟重新发出一份全新波形</td>
+</tr>
+<tr>
+<td>能否消除随机抖动（Jitter）</td>
+<td><strong>不能</strong>（模拟放大器放大信号的同时也会一并放大噪声和累积抖动）</td>
+<td><strong>能彻底清零上游抖动</strong>，相当于在长通道中段重建了一个全新发射端</td>
+</tr>
+<tr>
+<td>是否需要外部独立晶振</td>
+<td>不需要</td>
+<td><strong>需要</strong>（图 2 中 <code>JHL8040R</code> 旁紧贴的 <code>YT1</code> 就是它的本地基准时钟）</td>
+</tr>
+<tr>
+<td>典型适用速率</td>
+<td><code>5–10 Gbps</code>（USB 3.2、SATA、PCIe Gen3）</td>
+<td><code>20–40 Gbps+</code>（Thunderbolt 4、USB4、PCIe Gen4/Gen5、高刷 DP 2.1）</td>
+</tr>
+<tr>
+<td>成本与复杂度</td>
+<td>低（仅外挂 0201 电阻阵配置）</td>
+<td>高（需与 PD 控制器通过 I2C 联动，支持链路训练与固件交互）</td>
+</tr>
+</tbody>
+</table>
+<p>紧挨在 <code>JHL8040R</code> 和 <code>JUSBC1</code> 上方的那颗带紫色出厂校准点、印着螃蟹标的 <strong><code>UT15</code>（<code>Realtek RTS5452H</code>）</strong>，则是整个 Type-C 接口的大管家——<strong>USB-C Power Delivery（PD）端口控制器</strong>。一根现代全功能 Type-C 线插进来，正插还是反插、对方是 <code>100W</code> PD 充电器还是外接 4K 144Hz 显示器还是 40Gbps 雷电硬盘盒，全靠 <code>RTS5452H</code> 在 <code>CC1 / CC2</code> 引脚上跑 BMC 协议握手敲定，再由它实时通知 <code>JHL8040R</code> 切换高速通道的极性映射与工作模式（USB4 / DisplayPort Alt-Mode / 雷电协议），同时通过图 3 背面密密麻麻的 <code>DT2–DT13</code> ESD 阵列与 <code>LT5 / LT6</code> 共模位挡住每一次热插拔静电。</p>
+<h3 id="62-uv54-parade-ps8461e游戏本独显直连mux-switch的硬件实体">6.2 <code>UV54 (Parade PS8461E)</code>：游戏本“独显直连（MUX Switch）”的硬件实体</h3>
+<p>再把镜头切到图 6（主板左下/背面多域交汇区），正中偏右那颗细长条、印着谱瑞标志的大封装芯片 <strong><code>UV54</code></strong>，丝印可读 <strong><code>Parade PS8461E</code></strong>。</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/06-audio-mux-charger-corner.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/06-audio-mux-charger-corner.jpg" alt="主板背面左下三域交汇微距标注图：Realtek ALC287 音频隔离岛与 LA1-11 磁珠、Parade PS8461E 独显直连 DP MUX、uPI uS5651A GPU 遥测监控以及 PQB2/15 + PRB1 10mΩ 电池充电区" width="1360" height="1020" loading="lazy" /></a>
+  <figcaption>图 6：整张主板信息密度最反差的一角。左上角是对微伏底噪极度敏感的 Realtek ALC287 模拟音频岛；右侧是跑着 8.1Gbps 高速视频的 Parade PS8461E 独显直连 MUX；下方是 uPI uS5651A GPU 电源遥测芯片；左下方则是承担大电流电池充放电的 PQB2/15（812N03）与 PRB1（10mΩ）。</figcaption>
+</figure>
+<p>很多玩家买游戏本时只听过营销词“支持独显直连（MUX Switch）”，图 6 里这颗 <strong><code>Parade PS8461E</code></strong> 就是把它落地的硬件实体：</p>
+<ul>
+<li><strong>没有 MUX Switch 的传统双显卡模式（Optimus 混合输出）</strong>：笔记本内屏（eDP 接口）物理焊死在 CPU 核显通道上。RTX 独显渲染完一帧画面后，必须经 PCIe 总线把整帧显存数据拷贝进系统内存，再交给 Intel 核显吐给屏幕——不仅白白吃掉 PCIe 带宽，在高帧率竞技网游里还会直接损失 <code>5%–15%</code> 帧率并增加显示延迟。</li>
+<li><strong>装上 <code>PS8461E</code> 之后</strong>：这是一颗支持 <strong>DisplayPort 1.4 HBR3（单通道 <code>8.1 Gbps</code>）的 2:1 硬件多路复用器 + LTTPR Retimer</strong>。主板同时把 Intel 核显的 eDP 通道和 RTX 独显的 eDP 通道都拉进 <code>PS8461E</code> 的两个输入口，输出口直通内屏排线座 <code>JEDP2</code>。离电办公时选通核显省电；插电打游戏切到独显直连模式，硬件开关直接把 RTX 独显输出经 Retimer 清抖后直通屏幕，彻底绕开核显中转。</li>
+<li><strong>为什么它紧贴 GPU 和电源遥测芯片 <code>UV20 (uS5651A)</code> 放？</strong> 一方面缩短 GPU 到 <code>PS8461E</code> 的 4 路 <code>8.1 Gbps</code> 高速差分长度；另一方面它下方紧邻的 <strong><code>UV20</code>（实拍丝印 <code>GS5651A</code>，uPI 半导体 <code>uS5651A</code> 电源遥测监控 IC）</strong> 负责把 GPU 核心和显存的电压/电流采样实时汇总汇报，驱动 NVIDIA Dynamic Boost 动态功耗分配（在 CPU 与 GPU 之间毫秒级挪动 15–25W 功耗额度）。</li>
+</ul>
+<hr>
+<h2 id="七混合信号共存术低噪模拟音频隔离岛与左翼-ec-控制中枢">七、混合信号共存术：低噪模拟音频隔离岛与左翼 EC 控制中枢</h2>
+<p>把图 6 左上角和图 7 左翼合并起来看，能看到主板布局在<strong>抗干扰</strong>与<strong>控制解耦</strong>上的另外两手标准功夫。</p>
+<h3 id="71-ua1-realtek-alc287如何在大电流邻居旁边守住音频底噪">7.1 <code>UA1 (Realtek ALC287)</code>：如何在大电流邻居旁边守住音频底噪</h3>
+<p>观察图 6 就能发现一个很有意思的邻里关系：左上角 <code>UA1</code> 是 <strong><code>Realtek ALC287</code></strong> 高清音频解码器，负责把数字音频流转成模拟电流去推扬声器和 3.5mm 耳机。但紧挨着它下方不到两厘米的地方，左边是 3–5A 开关充放电的电池功率级（<code>PQB2 / PQB15: 812N03</code> + <code>PLB11</code> + <code>PRB1: 010 (10mΩ 电池检流)</code>），右边是 <code>8.1 Gbps</code> 狂飙的 <code>PS8461E</code> 和 GPU 供电电容排。</p>
+<p>耳机阻抗通常只有 <code>16–32Ω</code>，只要几十微伏的高频开关纹波顺着电源或地平面串进音频模拟放大级，戴上高敏入耳式耳机立刻就能听到刺耳的“滋滋”电流声（显卡啸叫串音）。为了把噪声挡在门外，<code>LA-L978P</code> 在 <code>UA1</code> 周边做了三层隔离：</p>
+<ol>
+<li><strong>边缘放逐</strong>：把 <code>ALC287</code> 推到整张主板最边缘、距离 CPU/GPU 大电感最远的角落；</li>
+<li><strong>磁珠阵列滤波（<code>LA1</code>、<code>LA4</code>、<code>LA5</code>、<code>LA9</code>、<code>LA10</code>、<code>LA11</code>）</strong>：看图 6 中 <code>ALC287</code> 上方、左侧和下方那一圈 <code>LA</code> 开头的微小黑色贴片，全都是<strong>高频铁氧体磁珠（Ferrite Bead）</strong>。磁珠对直流近似短路（压降极小），但在几十到几百 MHz 下呈现高阻感性/阻性损耗，专门把数字电源轨上夹带的 VRM 开关毛刺吃掉，才放行纯净模拟供电 <code>AVDD</code> 进芯片；</li>
+<li><strong>模拟地岛（AGND）单点桥接</strong>：音频芯片下方的地平面在 PCB 设计里被割成一块相对独立的模拟地岛，防止数字芯片和电池开关管的大回流电流抄近路从 <code>ALC287</code> 脚底下踩过去产生地弹电压（Ground Bounce），仅在指定桥接点经磁珠或 0Ω 电阻单点汇入主数字地 <code>DGND</code>。</li>
+</ol>
+<h3 id="72-左翼中枢ene-ec-嵌入式控制器killer-1650i-与双-m2">7.2 左翼中枢：<code>ENE EC</code> 嵌入式控制器、<code>Killer 1650i</code> 与双 M.2</h3>
+<p>最后看主板正面最左侧这一翼（图 7），这里基本没有高发热大功率器件，全都是整机的逻辑大管家和扩展口。</p>
+<figure>
+  <a href="/article-assets/compal-la-l978p-motherboard-anatomy/07-left-wing-ec-wifi-usb.jpg" target="_blank" rel="noopener"><img src="/article-assets/compal-la-l978p-motherboard-anatomy/07-left-wing-ec-wifi-usb.jpg" alt="主板正面左翼标注图：ENE 嵌入式控制器 EC、Killer 1650i CNVi2 无线网卡、M.2 PCIe 4.0 槽 ① 与主板左侧双 USB 3.2 母座" width="1120" height="820" loading="lazy" /></a>
+  <figcaption>图 7：主板正面左翼。大尺寸 QFP 封装带 ENE 标志的是整机嵌入式控制器（EC）；上方 M.2 2230 插槽装有 Killer 1650i（Intel AX201 CNVi2）无线网卡；右侧标号 ① 为第一条 PCIe 4.0 x4 NVMe 硬盘位。</figcaption>
+</figure>
+<ul>
+<li><strong>全机最早醒、最晚睡的大脑——<code>ENE EC</code></strong>：很多人以为笔记本靠 CPU 开机，其实关机状态下 CPU 彻底断电，整台机器真正活着的是图 7 右下那颗四面密脚 QFP 的 <strong>ENE 嵌入式控制器（Embedded Controller）</strong>。只要插着电源或装了电池，<code>+3VALW</code> 常供轨一建立，这颗内置独立微控制器内核与固件的 EC 就先跑起来了：它管键盘扫描与 RGB 背光、读 <code>BQ24800</code> 的 <code>ACOK</code> 判断是否插电、监听电源键、控制两只 12V 离心风扇的 PWM 调速曲线、在过热时强制断电保护，而且——正如图 7 与上一篇 Log 2 所证实的——<strong>拉高 <code>EC_USB_EN</code> 给主板 <code>UT4</code> 和副板 <code>U10</code> 放行 USB 5V 供电的命令，也是它发出来的</strong>。</li>
+<li><strong><code>Killer 1650i</code> 无线网卡的 CNVi2 省成本架构</strong>：上方这块网卡看着像标准 M.2 2230 PCIe 网卡，实则是 Intel <strong>CNVi2</strong> 接口（AX201 同芯马甲）。传统 Wi-Fi 卡把射频收发器、基带和 MAC 协议栈全做在一张小卡上走 PCIe 通道；Intel 从近几代平台起直接把 Wi-Fi/蓝牙的数字 MAC 和基带集成进了自家芯片组（PCH）硅片里，插槽里这张小卡只保留模拟射频前端（CRF, Companion RF）。好处是成本更低、功耗略降，代价则是换网卡时必须买支持 CNVi2 或兼容标准 PCIe 的对应型号，不能瞎插老款纯 CNVi1 卡。</li>
+<li><strong>双 M.2 PCIe 4.0 x4 通道规划</strong>：图 7 右侧印着圆圈 <code>①</code>（配合主板另一侧的圆圈 <code>②</code>），对应两套全速 NVMe 固态盘位——其中一条通常直连 CPU 的 PCIe 4.0 x4 通道（延迟最低），另一条挂在 PCH 芯片组下（同时受 BIOS 里的 Intel VMD 控制器开关管辖，这也是为什么断电重置 CMOS 后系统会报 <code>0x7B</code> 的底层根源）。</li>
+</ul>
+<hr>
+<h2 id="八把所有芯片串成活的系统7-阶段上电时序与-5-分钟读板法">八、把所有芯片串成活的系统：7 阶段上电时序与 5 分钟读板法</h2>
+<p>前面六章把主板拆成了叠层、供电、高速、显示、音频和控制几块切片。最后把时间轴拉通，看看当你把 <code>19.5V</code> 圆口插头插进 <code>PJP101</code>、再按下键盘右上角开机键的那短短半秒钟里，前面认识的这些芯片是如何按严格先后次序依次苏醒的。</p>
+<p>任何一块笔记本主板都不可能“一键同时给所有芯片上电”——如果内存还没供电 CPU 核心就先加压，或者核心电压还没稳时钟就先起振，轻则逻辑锁死开不了机，重则引发跨电源域电流倒灌烧芯片。点击下面交互流程图中的 7 个阶段，可以逐级查看各阶段的关键电源轨、涉及芯片和板级检修抓手。</p>
+<div data-mb-lab="power-sequence">
+  <noscript>
+    <p>LA-L978P 7 阶段上电时序：01 G3→S5(PJP101 ADAPDET=0V → PQB23 截止 → BQ24800 ACDET=2.5V → PQB11–14 开启出 +19VB) → 02 S5 待机(+3VALW/+5VALW 起振唤醒 ENE EC) → 03 触发开机(按键拉低 → EC 沟通芯片组出 SLP_S4#/S3#、SUSP#、EC_USB_EN) → 04 二级电源(+5VS/+3VS/+1.8VS/+1.05V 及 DDR5 5V) → 05 核心升压(RT3624BE IMVP9.1 升起 CPU Core/AXG，GPU VRM 与 uS5651A 遥测上线) → 06 复位释放(ALL_SYS_PWRGD → 平台时钟起振 → PLT_RST# 释放进 UEFI) → 07 外设枚举(PS8461E 选通 eDP 内屏，JHL8040R/UT11-12/PCIe 4.0/ALC287 全面上线)。</p>
+  </noscript>
+</div>
+<h3 id="附拿到一块陌生笔记本主板5-分钟摸清架构的实战方法">附：拿到一块陌生笔记本主板，5 分钟摸清架构的实战方法</h3>
+<p>以后再拆自己的其他电脑、开发板或者闲鱼收来的工控板，手里哪怕一时没有原理图，照着这次解剖 <code>LA-L978P</code> 的顺序走五步，基本五分钟内就能在脑子里画出整板拓扑：</p>
+<ol>
+<li><strong>先抄身份与版号</strong>：找空白区印着 <code>LA-xxxxx</code>（仁宝）、<code>DA0xxxxx</code>（广达）、<code>NM-xxxx</code>（联宝）或 <code>6050Axxxxx</code>（英业达）的丝印，配合 <code>Rev</code> 版本和 <code>UL / Date Code</code> 锁定确切年份与同系原理图。</li>
+<li><strong>数大电感划出供电版图</strong>：电感在哪里，开关电源就在哪里。紧挨 CPU/GPU 成排的大电感是多相核心 VRM（旁边那颗多脚 QFN 就是数字 PWM 主控，比如本板的 <code>RT3624BE</code>）；靠近电池座的单颗独立大电感（<code>PLB11</code>）配 <code>10mΩ</code> 检流电阻（<code>PRB1</code>）一定是电池充电 Buck；板面角落两颗尺寸相近的中等电感通常是 <code>+3VALW / +5VALW</code> 系统待机双 Buck。</li>
+<li><strong>盯住检流电阻找电源干道</strong>：主板上印着 <strong><code>R005</code>（5mΩ）、<code>R010</code>（10mΩ）、<code>R020</code>（20mΩ）</strong> 的大尺寸合金电阻一共就两三颗——靠近 DC 口那颗是全机输入总闸口（查待机有无 19V 第一个测点），靠近电池座那颗是电池充放电总闸口。</li>
+<li><strong>顺着差分对与串联 0201 电容认高速芯片</strong>：凡是接口旁边拉出成对等距平行细线、紧配成排 <code>0201</code> 隔直电容和换层伴生双地孔的，一定走 <code>5–20 Gbps</code> 高速串行信号；如果旁边还配了独立晶振（如 <code>YT1</code>），大概率是带时钟恢复的 <strong>Retimer</strong>（雷电/USB4/HDMI 2.1）；没有晶振、底部挂满 0201 配置电阻阵的，通常是 <strong>ReDriver</strong>（如 10Gbps USB 中继）。</li>
+<li><strong>认清磁珠围墙与四面密脚 QFP</strong>：缩在边角被一圈 <code>LA</code> 磁珠围住且印着小螃蟹标的是音频模拟岛（<code>ALC</code> 系列）；远离核心热源、四面密脚的大号 QFP（印着 <code>ENE</code>、<code>ITE</code> 或 <code>Nuvoton</code>）就是全机上电时序与风扇/键盘控制中枢 EC。</li>
+</ol>
+<p>把这五步练熟，一块密密麻麻布满上千颗元件的 10 层笔记本主板，就不会再是一团看不懂的黑盒子——从 0.8V 百安培大铜皮到 40Gbps 差分传输线，每一颗小电容和每一个过孔，摆在那个位置上全都有它的物理道理。</p>
+</div><aside class="toc" aria-label="Table of contents" data-astro-cid-7natcuz3><strong data-astro-cid-7natcuz3>ON THIS PAGE</strong><a class="depth-2" href="#一先读主板上的制造身份证丝印里藏了哪些工艺情报" data-toc-slug="一先读主板上的制造身份证丝印里藏了哪些工艺情报" data-astro-cid-7natcuz3>一、先读主板上的“制造身份证”：丝印里藏了哪些工艺情报</a><a class="depth-2" href="#二一块笔记本主板究竟需要多少层叠层结构与-hdi-盲埋孔" data-toc-slug="二一块笔记本主板究竟需要多少层叠层结构与-hdi-盲埋孔" data-astro-cid-7natcuz3>二、一块笔记本主板究竟需要多少层？叠层结构与 HDI 盲埋孔</a><a class="depth-3" href="#21-逼出-810-层的三道硬物理墙" data-toc-slug="21-逼出-810-层的三道硬物理墙" data-astro-cid-7natcuz3>2.1 逼出 8–10 层的三道硬物理墙</a><a class="depth-3" href="#22-10-层对称叠层剖面与-hdi-盲埋孔浏览器" data-toc-slug="22-10-层对称叠层剖面与-hdi-盲埋孔浏览器" data-astro-cid-7natcuz3>2.2 10 层对称叠层剖面与 HDI 盲埋孔浏览器</a><a class="depth-2" href="#三全板实拍芯片图谱四大功能域是怎么在-t-形主板上落位的" data-toc-slug="三全板实拍芯片图谱四大功能域是怎么在-t-形主板上落位的" data-astro-cid-7natcuz3>三、全板实拍芯片图谱：四大功能域是怎么在 T 形主板上落位的</a><a class="depth-2" href="#四百安培多相-vrm-与三级退耦金字塔把电源从-195v-驯服到-09v" data-toc-slug="四百安培多相-vrm-与三级退耦金字塔把电源从-195v-驯服到-09v" data-astro-cid-7natcuz3>四、百安培多相 VRM 与三级退耦金字塔：把电源从 19.5V 驯服到 0.9V</a><a class="depth-3" href="#41-正面多相-cpu-vrmimvp91-主控与后置高速接口群" data-toc-slug="41-正面多相-cpu-vrmimvp91-主控与后置高速接口群" data-astro-cid-7natcuz3>4.1 正面：多相 CPU VRM、IMVP9.1 主控与后置高速接口群</a><a class="depth-3" href="#42-背面输入级与背板开窗塞满-0201-电容的秘密" data-toc-slug="42-背面输入级与背板开窗塞满-0201-电容的秘密" data-astro-cid-7natcuz3>4.2 背面输入级与“背板开窗塞满 0201 电容”的秘密</a><a class="depth-3" href="#43-图-4-里那些成排的-4r7-小电阻以及螺丝孔旁密布斑点的金色铜皮是干嘛的" data-toc-slug="43-图-4-里那些成排的-4r7-小电阻以及螺丝孔旁密布斑点的金色铜皮是干嘛的" data-astro-cid-7natcuz3>4.3 图 4 里那些成排的 4R7 小电阻，以及螺丝孔旁密布斑点的金色铜皮是干嘛的？</a><a class="depth-2" href="#五高速-usb-的硬核说法拿着图-5-微距逐条拆解-10gbps-pcb-layout" data-toc-slug="五高速-usb-的硬核说法拿着图-5-微距逐条拆解-10gbps-pcb-layout" data-astro-cid-7natcuz3>五、高速 USB 的硬核“说法”：拿着图 5 微距逐条拆解 10Gbps PCB Layout</a><a class="depth-3" href="#51-先纠正一个实板丝印细节芯片到底是谁为什么必须花钱加两颗" data-toc-slug="51-先纠正一个实板丝印细节芯片到底是谁为什么必须花钱加两颗" data-astro-cid-7natcuz3>5.1 先纠正一个实板丝印细节：芯片到底是谁，为什么必须花钱加两颗？</a><a class="depth-3" href="#52-图-5-微距里肉眼可见的-6-项高速-layout-硬规范" data-toc-slug="52-图-5-微距里肉眼可见的-6-项高速-layout-硬规范" data-astro-cid-7natcuz3>5.2 图 5 微距里肉眼可见的 6 项高速 Layout 硬规范</a><a class="depth-2" href="#六比-10gbps-更狠的两条总线40gbps-雷电-4-retimer-与-81gbps-独显直连-mux" data-toc-slug="六比-10gbps-更狠的两条总线40gbps-雷电-4-retimer-与-81gbps-独显直连-mux" data-astro-cid-7natcuz3>六、比 10Gbps 更狠的两条总线：40Gbps 雷电 4 Retimer 与 8.1Gbps 独显直连 MUX</a><a class="depth-3" href="#61-ut2-intel-jhl8040r--ut15-realtek-rts5452hredriver-与-retimer-的代差" data-toc-slug="61-ut2-intel-jhl8040r--ut15-realtek-rts5452hredriver-与-retimer-的代差" data-astro-cid-7natcuz3>6.1 UT2 (Intel JHL8040R) + UT15 (Realtek RTS5452H)：ReDriver 与 Retimer 的代差</a><a class="depth-3" href="#62-uv54-parade-ps8461e游戏本独显直连mux-switch的硬件实体" data-toc-slug="62-uv54-parade-ps8461e游戏本独显直连mux-switch的硬件实体" data-astro-cid-7natcuz3>6.2 UV54 (Parade PS8461E)：游戏本“独显直连（MUX Switch）”的硬件实体</a><a class="depth-2" href="#七混合信号共存术低噪模拟音频隔离岛与左翼-ec-控制中枢" data-toc-slug="七混合信号共存术低噪模拟音频隔离岛与左翼-ec-控制中枢" data-astro-cid-7natcuz3>七、混合信号共存术：低噪模拟音频隔离岛与左翼 EC 控制中枢</a><a class="depth-3" href="#71-ua1-realtek-alc287如何在大电流邻居旁边守住音频底噪" data-toc-slug="71-ua1-realtek-alc287如何在大电流邻居旁边守住音频底噪" data-astro-cid-7natcuz3>7.1 UA1 (Realtek ALC287)：如何在大电流邻居旁边守住音频底噪</a><a class="depth-3" href="#72-左翼中枢ene-ec-嵌入式控制器killer-1650i-与双-m2" data-toc-slug="72-左翼中枢ene-ec-嵌入式控制器killer-1650i-与双-m2" data-astro-cid-7natcuz3>7.2 左翼中枢：ENE EC 嵌入式控制器、Killer 1650i 与双 M.2</a><a class="depth-2" href="#八把所有芯片串成活的系统7-阶段上电时序与-5-分钟读板法" data-toc-slug="八把所有芯片串成活的系统7-阶段上电时序与-5-分钟读板法" data-astro-cid-7natcuz3>八、把所有芯片串成活的系统：7 阶段上电时序与 5 分钟读板法</a><a class="depth-3" href="#附拿到一块陌生笔记本主板5-分钟摸清架构的实战方法" data-toc-slug="附拿到一块陌生笔记本主板5-分钟摸清架构的实战方法" data-astro-cid-7natcuz3>附：拿到一块陌生笔记本主板，5 分钟摸清架构的实战方法</a></aside></div><nav class="article-nav" aria-label="Adjacent articles" data-astro-cid-7natcuz3><a class="prev" href="/archives/acer-nitro-an515-58-repair-log-2" data-astro-cid-7natcuz3><span data-astro-cid-7natcuz3>← Older</span><strong data-astro-cid-7natcuz3>Acer Nitro 5（AN515-58）板级维修复盘 Log 2：从 DC 母座 ADAPDET 跨板飞线到 CH340 烧毁副板 U10</strong></a></nav></div></article><div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" hidden data-astro-cid-7natcuz3><button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close image preview" data-astro-cid-7natcuz3>×</button><img id="lightbox-img" src="" alt="" data-astro-cid-7natcuz3><div class="lightbox-bar" data-astro-cid-7natcuz3><span id="lightbox-caption" data-astro-cid-7natcuz3></span><a id="lightbox-raw" href="" target="_blank" rel="noopener" data-astro-cid-7natcuz3>Open original ↗</a></div></div><script type="module" src="/_astro/MotherboardAnatomyLab.astro_astro_type_script_index_0_lang.BwB29vh4.js"></script></main><footer><a class="footer-brand" href="/">eH Blog</a><div class="footer-links"><a href="/archives/">Archive</a><a href="/categories/">Topics</a><a href="/tags/">Tags</a><a href="/rss.xml">RSS</a><a href="https://ehzsy.site">Home</a></div><span>© 2027 eH · Original author attribution retained</span></footer><button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></button><script type="module">var e=document.documentElement;document.querySelector(`#theme-toggle`)?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t;try{localStorage.setItem(`eh-blog-theme`,t)}catch{}});var t=document.querySelector(`#menu-toggle`),n=document.querySelector(`#mobile-nav`),r=()=>{!t||!n||(t.setAttribute(`aria-expanded`,`false`),n.hidden=!0)};t?.addEventListener(`click`,()=>{if(!n)return;let e=t.getAttribute(`aria-expanded`)===`true`;t.setAttribute(`aria-expanded`,String(!e)),n.hidden=e}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r()});var i=document.querySelector(`#back-to-top`);if(i){let e=()=>{i.hidden=window.scrollY<480};window.addEventListener(`scroll`,e,{passive:!0}),e(),i.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:`smooth`})})}</script></body></html><script type="module">var e=document.querySelector(`#reading-progress`),t=document.querySelector(`.prose`);if(e&&t){let n=()=>{let n=t.getBoundingClientRect(),r=Math.max(1,t.offsetHeight-window.innerHeight*.65),i=Math.min(r,Math.max(0,-n.top+80));e.style.width=`${i/r*100}%`};window.addEventListener(`scroll`,n,{passive:!0}),window.addEventListener(`resize`,n,{passive:!0}),n()}var n=[...document.querySelectorAll(`.toc a[data-toc-slug]`)];if(n.length>0){let e=new Map(n.map(e=>[e.dataset.tocSlug||``,e])),t=n.map(e=>document.getElementById(e.dataset.tocSlug||``)).filter(e=>!!e),r=t=>{n.forEach(e=>e.classList.toggle(`active`,e.dataset.tocSlug===t));let r=e.get(t);r&&r.scrollIntoView({block:`nearest`})};if(`IntersectionObserver`in window&&t.length>0){let e=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting);t.length>0&&r(t[0].target.id)},{rootMargin:`-88px 0px -70% 0px`,threshold:0});t.forEach(t=>e.observe(t)),r(t[0].id)}}document.querySelectorAll(`.prose pre`).forEach(e=>{if(e.parentElement?.classList.contains(`code-block-wrap`))return;let t=document.createElement(`div`);t.className=`code-block-wrap`,e.parentNode?.insertBefore(t,e),t.appendChild(e);let n=document.createElement(`div`);n.className=`code-toolbar`;let r=(e.dataset.language||``).trim().toLowerCase();if(r&&r!==`plaintext`&&r!==`text`){let e=document.createElement(`span`);e.className=`code-lang`,e.textContent=r,n.appendChild(e)}let i=document.createElement(`button`);i.type=`button`,i.className=`copy-code-btn`,i.textContent=`Copy`,i.addEventListener(`click`,async()=>{let t=e.querySelector(`code`)?.textContent??e.textContent??``;try{await navigator.clipboard.writeText(t),i.textContent=`Copied ✓`,i.classList.add(`copied`),window.setTimeout(()=>{i.textContent=`Copy`,i.classList.remove(`copied`)},1800)}catch{i.textContent=`Failed`}}),n.appendChild(i),t.appendChild(n)}),document.querySelectorAll(`.prose h2[id], .prose h3[id]`).forEach(e=>{if(e.querySelector(`.heading-anchor`))return;let t=document.createElement(`a`);t.className=`heading-anchor`,t.href=`#${e.id}`,t.setAttribute(`aria-label`,`Link to ${e.textContent?.trim()||`section`}`),t.textContent=`#`,e.appendChild(t)}),document.querySelectorAll(`.prose table`).forEach(e=>{if(e.parentElement?.classList.contains(`table-wrap`))return;let t=document.createElement(`div`);t.className=`table-wrap`,e.parentNode?.insertBefore(t,e),t.appendChild(e)});var r=document.querySelector(`#lightbox`),i=document.querySelector(`#lightbox-img`),a=document.querySelector(`#lightbox-caption`),o=document.querySelector(`#lightbox-raw`),s=document.querySelector(`#lightbox-close`),c=()=>{r&&(r.hidden=!0,document.body.style.overflow=``)};s?.addEventListener(`click`,c),r?.addEventListener(`click`,e=>{e.target===r&&c()}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r&&!r.hidden&&c()}),document.querySelectorAll(`.prose img`).forEach(e=>{e.hasAttribute(`loading`)||(e.loading=`lazy`),e.decoding=`async`;let t=()=>{if(e.nextElementSibling?.classList.contains(`image-unavailable`))return;let t=document.createElement(`span`);t.className=`image-unavailable`,t.textContent=e.alt?`Image unavailable: ${e.alt}`:`This image is temporarily unavailable.`,e.insertAdjacentElement(`afterend`,t),e.hidden=!0};e.complete&&e.naturalWidth===0?t():e.addEventListener(`error`,t,{once:!0});let n=t=>{if(!r||!i||!a||!o)return;let n=e.closest(`a`),s=n?.getAttribute(`href`)||e.currentSrc||e.src,c=/\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(s)||s===e.src;n&&!c||(t.preventDefault(),i.src=c?s:e.src,i.alt=e.alt||``,a.textContent=e.closest(`figure`)?.querySelector(`figcaption`)?.textContent?.trim()||e.alt||``,o.href=i.src,r.hidden=!1,document.body.style.overflow=`hidden`)},s=e.closest(`a`);s?s.addEventListener(`click`,n):e.addEventListener(`click`,n)});</script>
